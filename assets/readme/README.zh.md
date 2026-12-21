@@ -100,7 +100,7 @@ npx skills add tencent/admuse
 <table>
 <tr>
 <td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/ff759417-1a12-4cd6-9ec3-f6b5a322dc02" controls muted></video></td>
-<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/559e4e97-b247-4293-ab28-e1ba535fac1b" controls muted></video></td>
+<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/890d6aeb-2f5c-4b0b-9dd4-0095b229df33" controls muted></video></td>
 </tr>
 </table>
 
