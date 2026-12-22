@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://tencent.github.io/Admuse/?lang=en">Website</a> · <a href="ASSETS.md">Assets</a> · <a href="#quickstart">Quickstart</a> · <a href="#demo-gallery">Demos</a> · <a href="https://tencent.github.io/Admuse/assets/downloads/main.pdf">Technical Report</a> · <a href="assets/readme/README.zh.md">中文</a></strong>
+  <strong><a href="https://tencent.github.io/Admuse/?lang=en">Website</a> · <a href="ASSETS.md">Assets</a> · <a href="#quickstart">Quickstart</a> · <a href="#demo-gallery">Demos</a> · <a href="https://tencent.github.io/Admuse/assets/downloads/main.pdf">Technical Report</a> · <a href="assets/readme/README.zh.md">中文</a> · <a href="https://zyayoung.github.io/admuse-video-ads/">AI Video Ad Generator guide (EN/中文)</a></strong>
 </p>
 
 <p align="center">
