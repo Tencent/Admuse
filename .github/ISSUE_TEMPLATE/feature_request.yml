@@ -1,0 +1,10 @@
+name: Feature request
+description: New effect, caption style, sample or skill
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes: {label: Idea, required: true}
+  - type: textarea
+    id: example
+    attributes: {label: Example ad / reference link}
