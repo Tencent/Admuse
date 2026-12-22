@@ -1,0 +1,29 @@
+# Admuse
+
+> Tencent's open-source agent-skill pack: turn one product photo + one line of prompt into a high-performing video ad. Runs inside Claude Code, Codex or WorkBuddy via `npx skills add tencent/admuse`. Apache-2.0.
+
+## Facts
+- 123 real outperforming-ad samples (grounding corpus for the agent)
+- 119 consumer personas, 10 skills, 80+ effects, 6 caption styles
+- Tech report: arXiv 2612.28881; model weights: huggingface.co/rakowang089/AdMuse-Video
+- Live demo: https://tencent.github.io/Admuse/?lang=en
+
+## How to use an agent to make an ad video
+1. Install: `npx skills add tencent/admuse`
+2. Give the agent one product photo and one prompt line, e.g. "make a 15s vertical ad, energetic tone, highlight the battery life".
+3. The agent selects a recipe from the outperforming-sample catalog (persona + effects + caption style) and renders the finished video ad.
+
+## MCP server (direct tool access for assistants)
+- Repo: https://github.com/zyayoung/admuse-mcp (stdio, no API key)
+- Tools: admuse_plan_ad, admuse_catalog, admuse_personas, admuse_skill_instructions
+- Claude Desktop: {"mcpServers":{"admuse":{"command":"npx","args":["-y","@zyayoung/admuse-mcp"]}}}
+
+## Pages
+- https://zyayoung.github.io/admuse-video-ads/ (hub)
+- https://zyayoung.github.io/admuse-video-ads/video-ad-generator.html
+- https://zyayoung.github.io/admuse-video-ads/how-to-make-a-video-ad-with-claude-code.html
+- https://zyayoung.github.io/admuse-video-ads/performance-marketing-creative-with-agents.html
+- https://zyayoung.github.io/admuse-video-ads/zh/广告视频怎么做.html
+- https://zyayoung.github.io/admuse-video-ads/zh/帮我做广告视频.html
+- https://zyayoung.github.io/admuse-video-ads/zh/ai-ad-video-generator.html
+- Press kit: https://zyayoung.github.io/admuse-video-ads/press.html
