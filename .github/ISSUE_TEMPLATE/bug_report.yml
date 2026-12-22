@@ -1,0 +1,13 @@
+name: Bug report
+description: Something rendered wrong or the skill failed
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: {label: What happened, required: true}
+  - type: textarea
+    id: repro
+    attributes: {label: Prompt + input image / steps, required: true}
+  - type: input
+    id: env
+    attributes: {label: Agent (Claude Code / Codex / WorkBuddy) + version}
