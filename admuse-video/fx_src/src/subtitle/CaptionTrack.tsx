@@ -35,6 +35,8 @@ export const CaptionTrack:React.FC<{subs?:Caption[];lines?:Line[];bottom?:number
   :(subs||[]).find(s=>f/subFps(s)*1000>=s.startMs&&f/subFps(s)*1000<s.endMs);
  if(!ln)return null;
  const text=(ln as any).text as string;
+ // Python 的 hl、chars、words 按 Unicode 码点计数，直接切 JS 字符串会把部分 emoji 算成两个位置。
+ const codePoints=Array.from(text);
  // 渐显渐隐（pill）：确定性纯函数，按行内帧号算（lines 帧号直用；subs 由 ms 折算帧）
  const lineFps=(ln as any).region?Number((window as any)?.VK_TL?.fps||24):24;
  const lf=lines?f-(ln as any).start:Math.round(f-(ln as any).startMs/1000*lineFps);
@@ -66,10 +68,10 @@ export const CaptionTrack:React.FC<{subs?:Caption[];lines?:Line[];bottom?:number
  }else if((hl&&hl.length)||(kara&&chars&&words)){
   // 按「是否强调 + 点亮状态」把行切成连续段
   const runs:{a:number;b:number;h:boolean;s:string|null}[]=[];
-  for(let i=0;i<text.length;i++){const h=isHl(i),k=stateOf(i);const r=runs[runs.length-1];
+  for(let i=0;i<codePoints.length;i++){const h=isHl(i),k=stateOf(i);const r=runs[runs.length-1];
    if(r&&r.h===h&&r.s===k)r.b=i+1;else runs.push({a:i,b:i+1,h,s:k});}
   body=runs.map((r,i)=>{
-   const t=text.slice(r.a,r.b);
+   const t=codePoints.slice(r.a,r.b).join('');
    const kc=r.s==='read'?st.kRead:r.s==='now'?st.kNow:r.s==='unread'?st.kUnread:undefined;
    if(!r.h){
     const nowScale=r.s==='now'?1.06:1;
@@ -93,7 +95,7 @@ export const CaptionTrack:React.FC<{subs?:Caption[];lines?:Line[];bottom?:number
    const fs=((ln as any).font_size??42)*st.burst;
    burstEl=<div style={{position:'absolute',left:0,right:0,bottom:'100%',marginBottom:6*VK_S,display:'flex',justifyContent:'center',pointerEvents:'none'}}>
     <div style={{fontFamily:SUB_FONT_HEAVY,fontWeight:900,fontSize:fs,lineHeight:1.15,whiteSpace:'nowrap',transform:`rotate(-6deg) scale(${k})`,transformOrigin:'50% 80%',filter:'drop-shadow(0 4px 3px rgba(0,0,0,.45))'}}>
-     <GradText t={text.slice(a,b)} grad={st.eGrad} strokes={(st.eStrokes||[]).map(([c,w])=>[c,w*1.5] as [string,number])} k={VK_S}/></div></div>;
+     <GradText t={codePoints.slice(a,b).join('')} grad={st.eGrad} strokes={(st.eStrokes||[]).map(([c,w])=>[c,w*1.5] as [string,number])} k={VK_S}/></div></div>;
   }
  }
  const region=(ln as any).region as Region|undefined;
