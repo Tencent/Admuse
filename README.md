@@ -30,7 +30,7 @@
   <a href="assets/personas/README.md"><b>119&nbsp;personas</b></a> ·
   <a href="ASSETS.md#ad-skills"><b>10&nbsp;skills</b></a> ·
   <a href="ASSETS.md#effects"><b>80+&nbsp;effects</b></a> ·
-  <a href="ASSETS.md#captions"><b>6&nbsp;caption styles</b></a>
+  <a href="ASSETS.md#captions"><b>9&nbsp;caption styles</b></a>
 </p>
 
 **AdMuse Video** turns winning ads into open-source skills and samples. Pick one or bring a reference ad. Your agent delivers an ad video and an editable project.

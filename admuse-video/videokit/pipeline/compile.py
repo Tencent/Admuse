@@ -162,6 +162,20 @@ def _flower_dup_texts(kind: str, d: dict) -> list[str]:
     return []
 
 
+def _subtitle_line_data(line: SubLine, preset: dict) -> dict:
+    """按预设传递渲染需要的时序，强调弹出只需字帧，不需要逐词点亮。"""
+    data = {'text': line.text, 'start': line.start, 'end': line.end, 'font_size': line.font_size}
+    if line.region is not None:
+        data['region'] = list(line.region)
+    if line.hl:
+        data.update(hl=line.hl, full=line.full)
+    if line.chars and preset['karaoke']:
+        data.update(chars=line.chars, words=line.words)
+    elif line.chars and line.hl and not line.full and preset.get('timed_emphasis'):
+        data['chars'] = line.chars
+    return data
+
+
 @media.probe_scope()
 def compile_project(project: Project, *, repo_root: str | Path, work: str | Path,
                     asr_dir: str | Path | None = None, log: Callable = print,
@@ -688,6 +702,7 @@ def compile_project(project: Project, *, repo_root: str | Path, work: str | Path
     # 字幕点位/字号：画布写的是 720×1280 设计稿口径，这里按画幅换算成成片像素
     spx = project.subtitle.resolved(project.render)
     if spx.enabled:
+        preset = preset_of(spx)
         if spx.legacy_file:
             # 预建字幕轨直通（legacy/GT）：旧管线已优化好的字幕原样进片，不重走分块。
             # 行可能跨段（原版分块不认段边界）→ 逐字回读按段比对会误报 → legacy 豁免（原版轨已过原版 QC）
@@ -699,9 +714,11 @@ def compile_project(project: Project, *, repo_root: str | Path, work: str | Path
                 _a, _b = int(_row['start']), int(_row['end'])
                 if _a >= _b or _a >= total:
                     continue
+                _fs = spx.font_size
+                if preset.get('fit_band'):
+                    _fs = fit_font_size(_row['text'], spx, project.render.width - 2 * spx.side_margin)
                 subs.append(SubLine(text=_row['text'], start=_a, end=min(_b, total),
-                                    shot=str(_row.get('seg', '?')),
-                                    font_size=spx.font_size))
+                                    shot=str(_row.get('seg', '?')), font_size=_fs))
             log(f'[compile] 字幕：直接使用预制字幕文件 {spx.legacy_file}，'
                 f'共 {len(subs)} 行（不做逐字核对）')
         elif spx.chunked_file:
@@ -823,12 +840,7 @@ def compile_project(project: Project, *, repo_root: str | Path, work: str | Path
                             warnings.append(_msg)
         events.append(CompiledFx(
             id='subtitle', kind='subtitle', layer='hud', start=0, end=total,
-            data={'lines': [{'text': s.text, 'start': s.start, 'end': s.end,
-                             'font_size': s.font_size,
-                             **({'region': list(s.region)} if s.region is not None else {}),
-                             **({'hl': s.hl, 'full': s.full} if s.hl else {}),
-                             **({'chars': s.chars, 'words': s.words}
-                                if preset_of(spx)['karaoke'] and s.chars else {})} for s in subs],
+            data={'lines': [_subtitle_line_data(s, preset) for s in subs],
                   'bottom': spx.bottom, 'margin': spx.side_margin,
                   'style': spx.style, 'highlight': list(spx.highlight)}))
 

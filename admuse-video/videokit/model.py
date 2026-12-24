@@ -877,6 +877,7 @@ class SubtitlePolicy:
     #   karaoke_glow 逐字点亮：三档白（未读灰白→已读白→在读纯白微放大）+ 墨绿细描边与薄荷柔光，强调琥珀
     #   karaoke_soft 逐字点亮：三档白 + 黑描边，强调琥珀
     #   neon_green  黑字 + 荧光泛光（泛光横向绿→白→绿渐变，近字浓远处散），强调纯白
+    #   xiaohongshu_note / douyin_hook / wechat_moments：小红书种草体、抖音钩子体、微信朋友圈体
     #   stroke / stroke_hard / plate / pill / gold / plain：复刻参考片用
     #   pill_white：已停用（不在下拉、特效页与文档里），工单里写仍照常渲染
     style: str = 'stroke_shadow'
@@ -903,6 +904,11 @@ class SubtitlePolicy:
         竖版按画面高等比（720×1280 → 原值、1080×1920 → ×1.5、横版不缩放）；
         出图与守卫都该用换算后的值，画布仍照设计稿口径写。
         """
+        if render.width >= render.height and self.enabled:
+            from . import substyles
+            if substyles.params(self.style).get('fit_band'):
+                margin = math.ceil((render.width - packaging.LANDSCAPE_SUBTITLE_WIDTH) / 2)
+                return dataclasses.replace(self, side_margin=max(self.side_margin, margin))
         s = packaging.scale_of(render.width, render.height)
         if abs(s - 1.0) < 1e-6:
             return self
