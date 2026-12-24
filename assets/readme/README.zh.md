@@ -30,7 +30,7 @@
   <a href="../../assets/personas/README.md"><b>119&nbsp;个角色</b></a> ·
   <a href="../../ASSETS.md#ad-skills"><b>10&nbsp;个技能</b></a> ·
   <a href="../../ASSETS.md#effects"><b>80+&nbsp;种特效</b></a> ·
-  <a href="../../ASSETS.md#captions"><b>6&nbsp;种字幕样式</b></a>
+  <a href="../../ASSETS.md#captions"><b>9&nbsp;种字幕样式</b></a>
 </p>
 
 **AdMuse Video** 把爆款广告转化为开源技能和样例。挑一个使用，或者带上你的参考广告。你的 Agent 会交付广告视频和一份可编辑的工程。

@@ -877,6 +877,7 @@ class SubtitlePolicy:
     #   karaoke_glow 逐字点亮：三档白（未读灰白→已读白→在读纯白微放大）+ 墨绿细描边与薄荷柔光，强调琥珀
     #   karaoke_soft 逐字点亮：三档白 + 黑描边，强调琥珀
     #   neon_green  黑字 + 荧光泛光（泛光横向绿→白→绿渐变，近字浓远处散），强调纯白
+    #   xiaohongshu_note / douyin_hook / wechat_moments：小红书种草体、抖音钩子体、微信朋友圈体
     #   stroke / stroke_hard / plate / pill / gold / plain：复刻参考片用
     #   pill_white：已停用（不在下拉、特效页与文档里），工单里写仍照常渲染
     style: str = 'stroke_shadow'

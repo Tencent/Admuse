@@ -1,6 +1,6 @@
 # AdMuse asset library
 
-[123 ad samples](admuse-video/samples/CATALOG.md) · [119 personas](assets/personas/README.md) · [10 skills](#ad-skills) · [80+ effects](#effects) · [6 caption styles](#captions)
+[123 ad samples](admuse-video/samples/CATALOG.md) · [119 personas](assets/personas/README.md) · [10 skills](#ad-skills) · [80+ effects](#effects) · [9 caption styles](#captions)
 
 Pick a sample for its shots and timing, a persona for the presenter, and a skill for the creative direction. Give your agent those links and your product photo.
 
@@ -92,7 +92,7 @@ Ask your agent to add a named effect, for example “Use `boldword` for the open
 
 Use `tkcaption` for short phrases timed to a presenter’s voice. Add it as an `Fx` with `kind="tkcaption"` and set `data={"shot": "G1", "mode": "box"}` to follow the word timings of shot `G1`.
 
-For captions throughout the ad, choose one of the five `SubtitlePolicy` presets. Try `SubtitlePolicy(style="feed_yellow")` with `Save 【50%】 today`. Leave the text unmarked for karaoke timing or a continuous neon glow.
+For captions throughout the ad, choose one of the eight `SubtitlePolicy` presets. Try `SubtitlePolicy(style="feed_yellow")` with `Save 【50%】 today`. Leave the text unmarked for karaoke timing or a continuous neon glow.
 
 | Style | Treatment |
 | --- | --- |
@@ -102,6 +102,11 @@ For captions throughout the ad, choose one of the five `SubtitlePolicy` presets.
 | [`neon_green`](admuse-video/fx_src/src/subtitle/substyles/neon_green.ts) | Dark lettering with a continuous green glow |
 | [`stroke_shadow`](admuse-video/fx_src/src/subtitle/substyles/stroke_shadow.ts) | White text with a dark outline and shadow |
 | [`feed`](admuse-video/fx_src/src/subtitle/substyles/feed.ts) | White text with a gold accent |
+| [`xiaohongshu_note`](admuse-video/fx_src/src/subtitle/substyles/xiaohongshu_note.ts) | A rose accent on a blush panel for recommendations like `最近爱上【白桃茶】` |
+| [`douyin_hook`](admuse-video/fx_src/src/subtitle/substyles/douyin_hook.ts) | A bouncing yellow-orange accent for opening lines like `【三秒】做杯柠檬茶` |
+| [`wechat_moments`](admuse-video/fx_src/src/subtitle/substyles/wechat_moments.ts) | A gentle fade and mint accent for invitations like `一起喝杯【春茶】吧` |
+
+<img src="assets/readme/styles/captions-zh.webp" width="960" alt="Chinese captions in Xiaohongshu, Douyin and WeChat Moments styles, highlighting 白桃茶, 三秒 and 春茶 respectively.">
 
 [Caption settings](admuse-video/docs/canvas.md#字幕与版式) · [Back to the quickstart](README.md#quickstart)
 
