@@ -34,10 +34,12 @@ def test_chinese_caption_pack_is_available_to_studio_and_agents():
     assert pack <= {m['id'] for m in substyles.agent_presets()}
 
 
-def test_chinese_caption_emphasis_without_word_timing():
+def test_chinese_caption_emphasis_without_karaoke():
     from videokit import substyles
     for style, pop in [('xiaohongshu_note', 1.06), ('douyin_hook', 1.16), ('wechat_moments', 1.0)]:
-        assert substyles.params(style) == {'pop': pop, 'karaoke': False}
+        params = substyles.params(style)
+        assert params['pop'] == pop
+        assert params['karaoke'] is False
 
 
 def test_style_table_and_files_must_match(monkeypatch):

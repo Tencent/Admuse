@@ -904,6 +904,11 @@ class SubtitlePolicy:
         竖版按画面高等比（720×1280 → 原值、1080×1920 → ×1.5、横版不缩放）；
         出图与守卫都该用换算后的值，画布仍照设计稿口径写。
         """
+        if render.width >= render.height and self.enabled:
+            from . import substyles
+            if substyles.params(self.style).get('fit_band'):
+                margin = math.ceil((render.width - packaging.LANDSCAPE_SUBTITLE_WIDTH) / 2)
+                return dataclasses.replace(self, side_margin=max(self.side_margin, margin))
         s = packaging.scale_of(render.width, render.height)
         if abs(s - 1.0) < 1e-6:
             return self

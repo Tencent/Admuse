@@ -20,6 +20,8 @@ Python 校验、Studio 下拉与画布文档的样式表都按那张表，不另
 
    - `expose` 决定给谁看；`none` 只下线入口，工单里写了照样渲染
    - `params.pop` 强调字放大倍率、`params.karaoke` 是否逐字点亮
+   - `params.timed_emphasis` 按强调词起始帧播放动效，无需开启逐字点亮
+   - `params.fit_band` 让横版字幕遵守字幕区宽度，`params.padding_em` 填底板单侧水平留白（与 CSS 的 em 值一致）
    - `order` 展示顺序
 
 两边对不上（文件没登记 / 登记了没文件）会直接报错；`tests/test_substyles.py` 也会拦。

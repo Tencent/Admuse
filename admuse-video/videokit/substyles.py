@@ -73,13 +73,13 @@ STYLES: tuple[dict[str, Any], ...] = (
      'params': {'pop': 1.0, 'karaoke': False}, 'order': 60},
     {'id': 'xiaohongshu_note', 'label': '小红书种草体', 'family': '中文短视频', 'expose': 'both',
      'doc': '小红书种草体：深棕字、浅粉圆角底板', 'hl': '玫红，略放大',
-     'params': {'pop': 1.06, 'karaoke': False}, 'order': 70},
+     'params': {'pop': 1.06, 'karaoke': False, 'fit_band': True, 'padding_em': 0.46}, 'order': 70},
     {'id': 'douyin_hook', 'label': '抖音钩子体', 'family': '中文短视频', 'expose': 'both',
      'doc': '抖音钩子体：白字黑描边、青红错位投影', 'hl': '亮黄到橙色渐变，说到时放大弹出',
-     'params': {'pop': 1.16, 'karaoke': False}, 'order': 71},
+     'params': {'pop': 1.16, 'karaoke': False, 'fit_band': True, 'timed_emphasis': True}, 'order': 71},
     {'id': 'wechat_moments', 'label': '微信朋友圈体', 'family': '中文短视频', 'expose': 'both',
      'doc': '微信朋友圈体：白字、半透明墨绿底板，淡入淡出', 'hl': '薄荷绿，不放大',
-     'params': {'pop': 1.0, 'karaoke': False}, 'order': 72},
+     'params': {'pop': 1.0, 'karaoke': False, 'fit_band': True, 'padding_em': 0.4}, 'order': 72},
 )
 
 _ID_RE = re.compile(r'^[a-z][a-z0-9_]*$')
