@@ -1,0 +1,49 @@
+{
+  "name": "code2image-art-assets",
+  "version": "4.0.0",
+  "type": "builtin",
+  "display_name": "试玩美术素材",
+  "description": "从自然语言需求和参考图生成可直接用于 HTML 试玩的美术素材包：代码链绘制 UI、文字与简单几何，模型链按拼板一次产出多个复杂二维 sprite，三维资产路由到 Blender 导出真实 GLB 并随包提供加载器，自动切图抠图后交付 manifest、图集与加载代码。",
+  "locales": {
+    "zh-CN": {
+      "displayName": "试玩美术素材",
+      "description": "把需求与参考图变成下游可直接加载的素材包：UI 与几何走代码链，复杂插画走拼板生图再切图抠图，三维道具走 Blender 交付 GLB。"
+    },
+    "en-US": {
+      "displayName": "Playable Art Assets",
+      "description": "Turn a brief and references into a drop-in art bundle: code-drawn UI and geometry, model-generated sprite sheets, Blender-built GLB models, cropped and matted for engine use."
+    }
+  },
+  "params": [
+    {
+      "id": "style",
+      "type": "single",
+      "confirm": false,
+      "default": "soft_casual",
+      "locales": {
+        "zh-CN": {"title": "风格预设", "options": ["soft_casual", "flat", "outlined"]},
+        "en-US": {"title": "Style preset", "options": ["soft_casual", "flat", "outlined"]}
+      }
+    },
+    {
+      "id": "atlas",
+      "type": "switch",
+      "confirm": false,
+      "default": true,
+      "locales": {
+        "zh-CN": {"title": "生成图集"},
+        "en-US": {"title": "Build atlas"}
+      }
+    },
+    {
+      "id": "target",
+      "type": "single",
+      "confirm": false,
+      "default": "canvas2d",
+      "locales": {
+        "zh-CN": {"title": "运行方式", "options": ["canvas2d", "webgl", "mixed"]},
+        "en-US": {"title": "Runtime", "options": ["canvas2d", "webgl", "mixed"]}
+      }
+    }
+  ]
+}

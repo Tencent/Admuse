@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>AdCreativeBuddy · 登录</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/static/assets/brand/adcreativebuddy-icon.svg" />
+<link rel="stylesheet" href="/static/auth.css" />
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="brand">
+      <div class="logo"><img src="/static/assets/brand/adcreativebuddy-icon.svg" alt="AdCreativeBuddy" style="width:28px;height:28px;display:block;" /></div>
+      <h1>AdCreativeBuddy</h1>
+    </div>
+    <div class="sub">AdCreativeBuddy · 账号登录</div>
+
+    <form id="form-login" class="auth-form" autocomplete="on" style="display:flex;">
+      <div class="field">
+        <label for="li-username">用户名</label>
+        <input id="li-username" name="username" type="text" required autocomplete="username"
+               placeholder="请输入用户名（默认管理员 admin）" />
+      </div>
+      <div class="field">
+        <label for="li-password">密码</label>
+        <input id="li-password" name="password" type="password" required autocomplete="current-password"
+               placeholder="至少 6 位" />
+      </div>
+      <div id="msg-login" class="msg"></div>
+      <button type="submit" class="btn" id="btn-login">登录</button>
+    </form>
+
+    <div class="foot-hint">
+      单人本地模式默认免登录（<code>AUTH_DISABLED=1</code>）；启用多用户登录时请使用管理员分配的本地账号。
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const form = $("form-login");
+  const msgEl = $("msg-login");
+  let busy = false;
+
+  function showMsg(el, text, cls) {
+    const m = typeof el === "string" ? $(el) : el;
+    if (!m) return;
+    m.textContent = text || "";
+    m.className = "msg" + (cls ? " " + cls : "");
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    const username = $("li-username").value.trim();
+    const password = $("li-password").value;
+    if (!username || !password) { showMsg(msgEl, "请填写用户名与密码", "err"); return; }
+    busy = true;
+    const btn = $("btn-login");
+    btn.disabled = true;
+    showMsg(msgEl, "登录中…", "info");
+    try {
+      const resp = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ username, password }),
+      });
+      let payload = null;
+      try { payload = await resp.json(); } catch (_) {}
+      if (resp.ok) {
+        showMsg(msgEl, "登录成功，正在跳转…", "ok");
+        const next = new URLSearchParams(location.search).get("next") || "/";
+        location.href = next;
+      } else {
+        const detail = (payload && (payload.detail || payload.message)) || `HTTP ${resp.status}`;
+        showMsg(msgEl, typeof detail === "string" ? detail : JSON.stringify(detail), "err");
+        busy = false; btn.disabled = false;
+      }
+    } catch (err) {
+      showMsg(msgEl, "网络错误: " + err.message, "err");
+      busy = false; btn.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

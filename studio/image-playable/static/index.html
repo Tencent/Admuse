@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdCreativeBuddy · 创意制作</title>
+<link rel="icon" type="image/svg+xml" href="/static/assets/brand/adcreativebuddy-icon.svg">
+<link rel="stylesheet" href="/static/style.css?v=20261203-1">
+<link rel="stylesheet" href="/static/tcs.css?v=20261203-1">
+<link rel="stylesheet" href="/static/redesign.css?v=20261204-1">
+<link rel="stylesheet" href="/static/trend-redesign.css?v=20261204-1">
+<link rel="stylesheet" href="/static/cb-select.css?v=20261204-1">
+<link rel="stylesheet" href="/static/session-workbench.css?v=20261204-1">
+<link rel="stylesheet" href="/static/hero-motion.css?v=20261204-1">
+<link rel="stylesheet" href="/static/home-redesign.css?v=20261205-14">
+</head>
+<body class="cb-redesign">
+<div class="app">
+  <!-- ═══════════════ 左边栏（TCS 风格 · 米白/暖橙）═══════════════ -->
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <div class="brand">
+        <span class="brand-logo"><img src="/static/assets/brand/adcreativebuddy-icon.svg" alt="AdCreativeBuddy"></span>
+        <span class="brand-title">AdCreative<em>Buddy</em></span>
+      </div>
+      <button class="icon-btn" id="btnSidebarCollapse" title="收起侧栏">⇤</button>
+    </div>
+
+    <div class="sidebar-search">
+      <input type="search" id="sidebarSearch" placeholder="搜索会话 / 项目">
+    </div>
+
+    <div class="side-section">
+      <div class="section-title">创作</div>
+      <nav class="side-nav">
+        <a class="nav-item active" data-view="home">
+          <span class="nav-icon"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 1.8 1.4 4.2 4.2 1.4-4.2 1.4L9 13l-1.4-4.2L3.4 7.4l4.2-1.4z"/><path d="M14.2 12.6v2.2M13.1 13.7h2.2"/></svg></span>
+          <span class="nav-label">开始创作</span>
+        </a>
+        <a class="nav-item" data-view="skill-market">
+          <span class="nav-icon"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="11" y="2" width="5" height="5" rx="1"/><rect x="2" y="11" width="5" height="5" rx="1"/><rect x="11" y="11" width="5" height="5" rx="1"/></svg></span>
+          <span class="nav-label">Skill 市场</span>
+        </a>
+        <a class="nav-item" data-view="studio-image">
+          <span class="nav-icon"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="14" height="13" rx="2"/><circle cx="6" cy="6.5" r="1"/><path d="m3.5 13 3.5-3.5 2.2 2.2 2-2 3.3 3.3"/></svg></span>
+          <span class="nav-label">图片制作</span>
+        </a>
+        <a class="nav-item" data-view="studio-playable">
+          <span class="nav-icon"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 5.3h5.6c2.1 0 3.1 1.5 3.5 3.4l.7 3.5c.3 1.4-.3 2.1-1.2 2.1-.7 0-1.1-.4-1.6-1.1l-.8-1.1H5.6l-.8 1.1c-.5.7-.9 1.1-1.6 1.1-.9 0-1.5-.7-1.2-2.1l.7-3.5c.4-1.9 1.4-3.4 3.5-3.4Z"/><path d="M5.3 7.7v3M3.8 9.2h3M11.8 8.4h.01M13.4 10h.01"/></svg></span>
+          <span class="nav-label">游戏试玩</span>
+        </a>
+        <a class="nav-item" data-view="assets">
+          <span class="nav-icon"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5h5l1.5 2h6.5v6.8a1.7 1.7 0 0 1-1.7 1.7H4.2a1.7 1.7 0 0 1-1.7-1.7z"/><path d="M2.5 5.5V4.2c0-.9.7-1.7 1.7-1.7h3l1.5 2h4.8c.9 0 1.7.7 1.7 1.7v1.3"/></svg></span>
+          <span class="nav-label">创作资产</span>
+        </a>
+        <a class="nav-item" data-view="trend">
+          <span class="nav-icon"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 13 4.2-4.2 3 2.8 5.8-6.1"/><path d="M11.5 5.5h4v4"/></svg></span>
+          <span class="nav-label">爆款洞察</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="side-section grow">
+      <div class="section-title session-list-title">
+        <span>我的空间</span>
+        <button type="button" class="session-new-btn" id="btnSessionNew" title="新建会话" aria-label="新建会话">＋</button>
+      </div>
+      <div class="session-list" id="sessionList"></div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-row">
+        <span class="user-avatar">U</span>
+        <span class="user-name" id="userName">default</span>
+      </div>
+      <div class="status status-row" id="status" hidden>初始化中…</div>
+    </div>
+  </aside>
+
+  <!-- ═══════════════ 主区 ═══════════════ -->
+  <main class="main">
+
+    <!-- ──────── VIEW: home (创作 landing) ──────── -->
+    <section class="view view-home" data-view="home">
+      <div class="tcs-home">
+
+        <!-- Hero：HY-Image-3.5 生成的版画风插画 -->
+        <div class="hero-banner tcs-hero">
+          <img class="hero-art" src="/static/assets/home/hero-bg-2.webp?v=20261204-3" alt="">
+          <div class="hero-bubbles" id="heroBubbles" aria-hidden="true"></div>
+          <div class="hero-overlay">
+            <div class="hero-brand-pill">
+              <span class="hero-brand-icon"><img src="/static/assets/brand/adcreativebuddy-icon.svg" alt="AdCreativeBuddy"></span>
+              <span class="hero-brand-name">AdCreativeBuddy</span>
+              <span class="hero-brand-divider" aria-hidden="true"></span>
+              <span class="hero-brand-sub">AI 创意工作台</span>
+            </div>
+            <h1 class="hero-main-title">看懂爆款，一句话做出<span class="hero-accent">下一个</span></h1>
+            <div class="hero-capabilities">
+              <span>图片创意</span><span>试玩广告</span><span>爆款洞察</span>
+            </div>
+          </div>
+
+          <!-- 大输入框：位于 Hero 背景框内部、文字下方 -->
+          <form class="hero-input tcs-input" id="landingForm" autocomplete="off">
+            <div class="hero-input-top">
+              <textarea id="landingInput" rows="3" aria-label="描述你想做的创意" placeholder=""></textarea>
+              <div class="ph-typer" aria-hidden="true"><span class="ph-lead">试试这样写：</span><span class="ph-text"></span><i class="ph-caret"></i></div>
+            </div>
+            <div class="attachment-strip" id="landingAttachStrip" hidden></div>
+            <div class="hero-input-hints">
+              <span><b>/</b> 选择技能</span>
+              <span><b>@</b> 添加上下文</span>
+            </div>
+            <div class="hero-input-row">
+              <div class="hero-input-left">
+                <button type="button" class="skill-trigger-btn" id="btnLandingSkill"
+                        aria-haspopup="listbox" aria-expanded="false" title="选择技能">
+                  <span class="skill-btn-icon" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 1.8 1.4 4.2 4.2 1.4-4.2 1.4L9 13l-1.4-4.2L3.4 7.4l4.2-1.4z"/><path d="M14.2 12.6v2.2M13.1 13.7h2.2"/></svg></span>
+                  <span class="skill-btn-label">技能</span>
+                  <span class="skill-btn-kbd">/</span>
+                  <span class="skill-btn-clear" role="button" tabindex="0" aria-label="清除技能" hidden>×</span>
+                </button>
+                <select id="autoModeSelect" class="auto-pick auto-mode-select" data-scene="hero-mode"
+                        title="自动：媒体生成不弹确认卡 · 工具循环上限放宽（无人值守）；主动询问：生成前弹确认卡">
+                  <option value="ask" data-desc="生成前弹确认卡">主动询问</option>
+                  <option value="auto" data-desc="媒体生成不弹确认卡，工具循环上限放宽">自动</option>
+                </select>
+                <span class="skill-chip" id="landingSkillChip" hidden></span>
+                <button type="button" class="icon-chip attach-btn" id="btnAttachLanding"
+                        title="上传附件（也可把文件拖进输入框）" aria-label="上传附件">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                       stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21.4 11.6l-8.9 8.9a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.7 3.7 0 1 1 5.2 5.2l-9.2 9.2a1.8 1.8 0 1 1-2.6-2.6l8.5-8.5"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="hero-input-right">
+                <div class="hero-auto-wrap">
+                  <button type="button" class="hero-auto-btn" id="heroAutoBtn"
+                          aria-haspopup="dialog" aria-expanded="false" title="auto模式与高级设置">
+                    <span id="heroAutoLabel">auto模式</span>
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+                  </button>
+                  <div class="hero-auto-panel" id="heroAutoPanel" role="dialog" aria-label="auto模式与高级设置" hidden>
+                    <div class="hero-auto-head">
+                      <span>自动（推荐）</span>
+                      <button type="button" id="heroAutoReset">恢复自动</button>
+                    </div>
+                    <p class="hero-auto-note">自动选择最适合当前任务的模型；需要时可单独指定。</p>
+                    <div class="hero-auto-advanced">高级设置</div>
+                    <label class="hero-auto-field">主 Agent 模型
+                      <select id="landingLlm" class="auto-pick" data-scene="hero-model" title="主 Agent 模型（LLM）">
+                        <option value="">默认</option>
+                      </select>
+                    </label>
+                    <label class="hero-auto-field">生图模型
+                      <select id="landingImage" class="auto-pick" data-scene="hero-model" title="生图模型">
+                        <option value="">默认</option>
+                      </select>
+                    </label>
+                    <label class="hero-auto-field">生视频模型
+                      <select id="landingVideo" class="auto-pick" data-scene="hero-model" title="生视频模型">
+                        <option value="">默认</option>
+                      </select>
+                    </label>
+                  </div>
+                </div>
+                <button type="submit" class="btn-submit" title="发送（Enter）">↑</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="chip-row" id="categoryChips">
+          <button type="button" class="cat-chip" data-skill="ad-image-replica" data-skill-label="爆款复刻" data-scene="replica" data-placeholder="参考这张爆款图，为我的商品生成同风格新图">
+            <span class="cat-chip-icon" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 1.8c.3 2.1-.8 3.2-2 4.1-1.2.9-2 2-1.6 3.7.7-.9 1.5-1.4 2.5-1.5-.2 1.5.4 2.4 1.2 3.1.8.7 1.3 1.5 1.1 2.7 1.8-1.1 2.7-2.9 2.5-5-.2-2.5-1.7-4.3-3.7-7.1Z"/><path d="M6.1 15.9c-1.7-1-2.5-2.5-2.3-4.5.1-1.7 1-2.7 2-3.8"/></svg></span><span class="cat-chip-label">爆款复刻</span>
+          </button>
+          <button type="button" class="cat-chip" data-skill="nine-grid-ad-replica" data-skill-label="朋友圈九图" data-scene="nine" data-placeholder="把这组九图换成我家的耳机">
+            <span class="cat-chip-icon cat-nine-icon" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect class="n1" x="2" y="2" width="4" height="4" rx="1"/><rect class="n2" x="7" y="2" width="4" height="4" rx="1"/><rect class="n3" x="12" y="2" width="4" height="4" rx="1"/><rect class="n4" x="2" y="7" width="4" height="4" rx="1"/><rect class="n5" x="7" y="7" width="4" height="4" rx="1"/><rect class="n6" x="12" y="7" width="4" height="4" rx="1"/><rect class="n7" x="2" y="12" width="4" height="4" rx="1"/><rect class="n8" x="7" y="12" width="4" height="4" rx="1"/><rect class="n9" x="12" y="12" width="4" height="4" rx="1"/></svg></span><span class="cat-chip-label">朋友圈九图</span>
+          </button>
+          <button type="button" class="cat-chip" data-skill="playable-ad-forge" data-skill-label="游戏试玩" data-scene="game" data-placeholder="把这个视频做成可玩的试玩广告">
+            <span class="cat-chip-icon" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 5.3h5.6c2.1 0 3.1 1.5 3.5 3.4l.7 3.5c.3 1.4-.3 2.1-1.2 2.1-.7 0-1.1-.4-1.6-1.1l-.8-1.1H5.6l-.8 1.1c-.5.7-.9 1.1-1.6 1.1-.9 0-1.5-.7-1.2-2.1l.7-3.5c.4-1.9 1.4-3.4 3.5-3.4Z"/><path d="M5.3 7.7v3M3.8 9.2h3M11.8 8.4h.01M13.4 10h.01"/></svg></span><span class="cat-chip-label">游戏试玩</span>
+          </button>
+          <button type="button" class="cat-chip" data-skill="interactive-creative-ad" data-skill-label="创意转互动" data-scene="spark" data-placeholder="把这个创意转化成可交互的互动创意">
+            <span class="cat-chip-icon" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 1.8 1.6 4.6L15.2 8l-4.6 1.6L9 14.2 7.4 9.6 2.8 8l4.6-1.6z"/><path d="M14.4 12.2v2.8M13 13.6h2.8"/></svg></span><span class="cat-chip-label">创意转互动</span>
+          </button>
+        </div>
+
+        <!-- 最近上新：顺序固定 -->
+        <div class="section-head tcs-section-head">
+          <div>
+            <span class="eyebrow">FEATURED</span>
+            <h3>精选能力</h3>
+          </div>
+          <a class="section-link" data-section-view="skill-market" href="#">查看全部能力 →</a>
+        </div>
+        <div class="scroll-row recent-row">
+          <div class="scroll-track" id="featuredRow">
+
+            <article class="feat-card tcs-card" data-target="playable-derive-form">
+              <div class="feat-cover">
+                <img src="/static/assets/home/v10/playable-real-derive.webp?v=20261201-13" alt="试玩衍生">
+                <span class="feat-badge">NEW</span>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">试玩衍生</div>
+                <div class="feat-desc">已有试玩 HTML → 换皮 / 同款变体</div>
+              </div>
+            </article>
+
+            <article class="feat-card tcs-card" data-target="playable-form">
+              <div class="feat-cover">
+                <img src="/static/assets/home/v10/card-playable-ad-forge.webp?v=20261201-20" alt="游戏试玩广告">
+                <span class="feat-badge">NEW</span>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">游戏试玩广告</div>
+                <div class="feat-desc">视频 / 说明 → 单文件 HTML 可玩广告</div>
+              </div>
+            </article>
+
+            <article class="feat-card tcs-card" data-target="image-grid-form">
+              <div class="feat-cover">
+                <img src="/static/assets/home/v10/card-nine-grid-ad-replica.webp?v=20261201-8" alt="九图复刻生成">
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">九图复刻生成</div>
+                <div class="feat-desc">参考九宫格 + 商品图 → 九张投放单图</div>
+              </div>
+            </article>
+
+            <article class="feat-card tcs-card" data-target="image-single-form">
+              <div class="feat-cover">
+                <img src="/static/assets/home/v10/card-ad-image-replica.webp?v=20261201-8" alt="广告爆款图复刻">
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">广告爆款图复刻</div>
+                <div class="feat-desc">参考爆款构图 → 换品 → 生成同风格新图</div>
+              </div>
+            </article>
+
+
+
+          </div>
+        </div>
+
+        <!-- 发现你的 Studio -->
+        <div class="section-head tcs-section-head studio-head">
+          <div>
+            <span class="eyebrow">STUDIOS</span>
+            <h3>创作工作室</h3>
+          </div>
+        </div>
+        <div class="studio-grid">
+          <article class="studio-card tcs-studio-card" data-target="studio-playable">
+            <div class="studio-cover">
+              <img src="/static/assets/home/v10/card-playable-ad-studio.webp?v=20261201-20" alt="Playable Studio">
+
+            </div>
+            <div class="studio-body">
+              <b>Playable Studio</b>
+              <span class="dim">游戏试玩 · 创意转互动创意</span>
+              <span class="studio-enter">进入 Studio →</span>
+            </div>
+          </article>
+          <article class="studio-card tcs-studio-card" data-target="studio-image">
+            <div class="studio-cover">
+              <img src="/static/assets/home/v10/card-image-studio.webp?v=20261201-8" alt="Image Studio">
+
+            </div>
+            <div class="studio-body">
+              <b>Image Studio</b>
+              <span class="dim">电商组图 · 广告裂变 · 九图 / 单图生成</span>
+              <span class="studio-enter">进入 Studio →</span>
+            </div>
+          </article>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ──────── VIEW: chat ──────── -->
+    <section class="view view-chat" data-view="chat" hidden>
+      <!-- 画布底层：常驻铺满，接 insert-to-canvas CustomEvent 原地插 node -->
+      <div class="canvas-title" id="canvasTitle">产物画布 · 0 个节点</div>
+      <div class="canvas-stage" id="canvasStage">
+        <!-- insertable nodes 由 app.js 动态 append 到 #canvasStage -->
+      </div>
+      <div class="canvas-stage-empty" id="canvasEmpty">
+        <div class="canvas-empty-art" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 18.5 32 8l20 10.5v27L32 56 12 45.5z"/><path d="m12 18.5 20 10.5 20-10.5M32 29v27"/>
+            <path d="m21 13.2 20 10.5v10.1" opacity=".35"/>
+          </svg>
+        </div>
+        <h3>画布还是空的</h3>
+        <p>生成产物后会在这里排布，可拖拽、缩放和下载</p>
+        <div class="canvas-empty-examples">
+          <button type="button" data-cv-prompt="帮我做一张九图复刻" data-cv-skill="nine-grid-ad-replica">九图复刻</button>
+          <button type="button" data-cv-prompt="复刻这张爆款单图" data-cv-skill="ad-image-replica">爆款单图</button>
+          <button type="button" data-cv-prompt="生成一套电商主图和场景图" data-cv-skill="ad-ecommerce-set">电商套图</button>
+        </div>
+      </div>
+      <div class="canvas-toolbar" id="canvasToolbar" role="toolbar" aria-label="画布工具栏">
+        <button type="button" class="cv-tool on" data-cv-tool="select" title="选择工具" aria-label="选择工具">↖</button>
+        <button type="button" class="cv-tool" data-cv-tool="hand" title="抓手工具（空格+拖拽）" aria-label="抓手工具">✋</button>
+        <span class="cv-sep"></span>
+        <button type="button" class="cv-tool" data-cv-tool="zoomout" title="缩小" aria-label="缩小">−</button>
+        <span class="cv-zoom" id="canvasZoomLabel">100%</span>
+        <button type="button" class="cv-tool" data-cv-tool="zoomin" title="放大" aria-label="放大">＋</button>
+        <span class="cv-sep"></span>
+        <button type="button" class="cv-btn" data-cv-tool="fit">适应画布</button>
+        <button type="button" class="cv-btn" data-cv-tool="layout">整理布局</button>
+        <span class="cv-sep"></span>
+        <button type="button" class="cv-tool" data-cv-tool="minimap" title="小地图" aria-label="小地图" aria-pressed="false">▦</button>
+      </div>
+      <button type="button" class="canvas-fit-pill" id="canvasFitPill" title="自适应画布">
+        <span>自适应</span><b>100%</b>
+      </button>
+      <div class="canvas-minimap" id="canvasMinimap" hidden>
+        <div class="cv-mini-head">小地图 <button type="button" id="canvasMinimapClose" aria-label="关闭小地图">×</button></div>
+        <div class="cv-mini-body" id="canvasMinimapBody"></div>
+      </div>
+
+      <!-- 对话浮卡（左上 absolute）—— 对标 tcs workflow-sidebar-v2 -->
+      <aside class="chat-floater" id="chatFloater">
+        <!-- 项目行 32h -->
+        <div class="chat-floater-header">
+          <div class="wb-title-row">
+            <div class="session-info">
+              <span class="session-title" id="sessionTitle" title="—">—</span>
+              <span class="new-session-tag" id="newSessionTag" hidden>AI 创意工作台</span>
+              <span class="session-meta sr-only" id="sessionMeta"></span>
+            </div>
+            <div class="floater-session-actions">
+              <button type="button" class="wb-icon-btn" id="btnChatShare" title="分享本会话" aria-label="分享本会话">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="5" r="2.2"/><circle cx="5" cy="10" r="2.2"/><circle cx="15" cy="15" r="2.2"/><path d="m7 9 5.8-3M7 11l5.8 3"/></svg>
+              </button>
+              <button type="button" class="wb-icon-btn" id="btnChatNew" title="新建会话" aria-label="新建会话">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg>
+              </button>
+              <button type="button" class="wb-icon-btn" id="btnChatMore" title="更多" aria-label="更多操作" aria-expanded="false">⋯</button>
+              <button type="button" class="wb-icon-btn" id="btnChatCollapse" title="收起对话" aria-label="收起对话">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 5-5 5 5 5"/></svg>
+              </button>
+              <button type="button" class="icon-btn-32" id="btnChatHistory" title="历史会话" hidden>⟲</button>
+            </div>
+          </div>
+          <div class="wb-status-row" id="sessionStatusChips" aria-label="会话状态"></div>
+          <div class="wb-more-menu" id="chatMoreMenu" hidden>
+            <button type="button" data-more="copy-id">复制会话 ID</button>
+            <button type="button" data-more="info">查看会话信息</button>
+            <button type="button" data-more="history">历史会话</button>
+            <button type="button" data-more="export">导出记录</button>
+            <button type="button" data-more="delete" class="danger">删除会话</button>
+          </div>
+        </div>
+
+        <!-- 模型 picker 行（折起放到 "⚙" popover 更干净，这里保留便于设置）-->
+        <div class="floater-model-row" id="floaterModelRow">
+          <div class="model-field">
+            <label class="pick-label" for="llmPicker">对话</label>
+            <select id="llmPicker" class="model-picker" data-scene="floater" title="LLM 模型（覆盖 session 偏好）"></select>
+          </div>
+          <div class="model-field">
+            <label class="pick-label" for="imagePicker">生图</label>
+            <select id="imagePicker" class="model-picker" data-scene="floater" title="图像模型"></select>
+          </div>
+          <div class="model-field">
+            <label class="pick-label" for="videoPicker">视频</label>
+            <select id="videoPicker" class="model-picker" data-scene="floater" title="视频模型"></select>
+          </div>
+        </div>
+
+        <!-- 新会话空状态 -->
+        <section class="chat-new-empty" id="chatNewEmpty" hidden>
+          <div class="cne-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2.5 1.8 5.2 5.2 1.8-5.2 1.8L12 16.5l-1.8-5.2L5 9.5l5.2-1.8z"/><path d="M19 15.5v3M17.5 17h3"/></svg>
+          </div>
+          <h2>今天想做点什么创意？</h2>
+          <p>从下面的例子开始，或者直接描述你的需求。</p>
+          <div class="cne-grid">
+            <button type="button" class="cne-card" data-cne-skill="ad-image-replica" data-cne-title="单图爆款复刻" data-cne-prompt="参考这张爆款图，为我的商品生成同风格新图">
+              <span class="cne-card-icon"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="14" height="13" rx="2"/><circle cx="6" cy="6.5" r="1"/><path d="m3.5 13 3.5-3.5 2.2 2.2 2-2 3.3 3.3"/></svg></span>
+              <span class="cne-card-skill">单图爆款复刻</span>
+              <span class="cne-card-prompt">参考这张爆款图，为我的商品生成同风格新图</span>
+            </button>
+            <button type="button" class="cne-card" data-cne-skill="nine-grid-ad-replica" data-cne-title="九图复刻" data-cne-prompt="把这组九图换成我家的耳机">
+              <span class="cne-card-icon"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="11" y="2" width="5" height="5" rx="1"/><rect x="2" y="11" width="5" height="5" rx="1"/><rect x="11" y="11" width="5" height="5" rx="1"/></svg></span>
+              <span class="cne-card-skill">九图复刻</span>
+              <span class="cne-card-prompt">把这组九图换成我家的耳机</span>
+            </button>
+            <button type="button" class="cne-card" data-cne-skill="playable-ad-forge" data-cne-title="游戏试玩广告" data-cne-prompt="把这个玩法视频做成试玩广告">
+              <span class="cne-card-icon"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 5.3h5.6c2.1 0 3.1 1.5 3.5 3.4l.7 3.5c.3 1.4-.3 2.1-1.2 2.1-.7 0-1.1-.4-1.6-1.1l-.8-1.1H5.6l-.8 1.1c-.5.7-.9 1.1-1.6 1.1-.9 0-1.5-.7-1.2-2.1l.7-3.5c.4-1.9 1.4-3.4 3.5-3.4Z"/><path d="M5.3 7.7v3M3.8 9.2h3M11.8 8.4h.01M13.4 10h.01"/></svg></span>
+              <span class="cne-card-skill">游戏试玩广告</span>
+              <span class="cne-card-prompt">把这个玩法视频做成试玩广告</span>
+            </button>
+            <button type="button" class="cne-card" data-cne-skill="hotspot-fetch" data-cne-title="爆款洞察" data-cne-prompt="分析最近 7 天上升最快的爆款趋势，并给出可复用的素材方向">
+              <span class="cne-card-icon"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 13 4.2-4.2 3 2.8 5.8-6.1"/><path d="M11.5 5.5h4v4"/></svg></span>
+              <span class="cne-card-skill">爆款洞察</span>
+              <span class="cne-card-prompt">分析最近 7 天上升最快的爆款趋势，并给出可复用的素材方向</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 消息流 -->
+        <div class="chat-messages" id="messages"></div>
+
+        <!-- 输入框上方 slot：任务清单 / 生成状态条 portal -->
+        <div class="chat-above-input" id="chatAboveInput">
+          <!-- 运行中消息队列：A 排队发送 / B 立即中断发送 -->
+          <section class="chat-queue" id="chatQueueBar" hidden>
+            <div class="chat-queue-head">
+              <span class="chat-queue-title" id="chatQueueTitle">待发送</span>
+              <span class="chat-queue-sub" id="chatQueueSub">当前任务结束后自动发送</span>
+            </div>
+            <div class="chat-queue-list" id="chatQueueList"></div>
+          </section>
+          <!-- 任务清单（skill_stage 事件 → 列表）-->
+          <section class="task-list-card" id="taskListCard" hidden>
+            <header class="task-list-head" id="taskListHead">
+              <span class="task-icon">☰</span>
+              <span class="task-title">任务清单</span>
+              <span class="task-chevron">▽</span>
+            </header>
+            <ul class="task-list-items" id="taskListItems"></ul>
+          </section>
+          <!-- 生成状态条（思考/生成中）-->
+          <div class="generation-status-bar" id="generationStatusBar" hidden>
+            <span class="think-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="shimmer-text" id="statusShimmer">正在思考 ……</span>
+            <span class="elapsed" id="statusElapsed"></span>
+          </div>
+          <!-- 媒体生成确认卡（对标 tcs media-params confirm：工具执行前拦截）-->
+          <section class="tool-confirm-card" id="toolConfirmCard" hidden>
+            <header class="tc-head">
+              <span class="tc-icon">✦</span>
+              <span class="tc-title" id="toolConfirmTitle">是否确认生成图片？</span>
+            </header>
+            <div class="tc-body">
+              <div class="tc-meta">
+                <span class="tc-chip">模型 <b id="tcModel">—</b></span>
+                <span class="tc-chip" id="tcVisionChip">多模态 <b id="tcVision">—</b></span>
+                <span class="tc-chip">任务 <b id="tcTask">—</b></span>
+              </div>
+              <div class="tc-batch" id="tcBatch" hidden></div>
+              <div class="tc-refs" id="tcRefs"></div>
+              <div class="tc-prompt" id="tcPrompt"></div>
+            </div>
+            <div class="tc-actions">
+              <input type="text" id="tcFeedback" class="tc-feedback"
+                     placeholder="其他要求（填写后按修改处理，可选）">
+              <button type="button" class="btn-ghost" id="btnToolConfirmCancel">取消</button>
+              <button type="button" class="btn-primary" id="btnToolConfirmOk">确认生成</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- 创作助手输入框 -->
+        <form class="chat-input" id="chatForm" autocomplete="off">
+          <div class="chat-input-skill-row">
+            <span class="skill-chip" id="chatSkillChip" hidden></span>
+          </div>
+          <div class="chat-input-hints">
+            <span><b>/</b> 选择技能</span>
+            <span><b>@</b> 添加上下文</span>
+          </div>
+          <div class="attachment-strip" id="chatAttachStrip" hidden></div>
+          <div class="chat-input-content"
+               id="input"
+               contenteditable="true"
+               data-placeholder="描述你的需求，/ 选择技能，@ 添加上下文"></div>
+          <div class="chat-input-footer">
+            <div class="footer-left">
+              <button type="button" class="wb-tool-btn" id="btnAttach" title="上传附件（也可拖入输入框）" aria-label="上传附件">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 9.4 9.8 15.6a4 4 0 0 1-5.7-5.7l6.3-6.3a2.7 2.7 0 0 1 3.8 3.8l-6.3 6.3a1.3 1.3 0 0 1-1.9-1.9l5.6-5.6"/></svg>
+              </button>
+              <button type="button" class="wb-tool-btn" id="btnMention" title="引用本会话文件（@）" aria-label="引用文件">@</button>
+              <button type="button" class="skill-trigger-btn chat-skill-btn" id="btnSkill"
+                      aria-haspopup="listbox" aria-expanded="false" title="选择技能">
+                <span class="skill-btn-icon" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 1.8 1.4 4.2 4.2 1.4-4.2 1.4L9 13l-1.4-4.2L3.4 7.4l4.2-1.4z"/><path d="M14.2 12.6v2.2M13.1 13.7h2.2"/></svg></span>
+                <span class="skill-btn-label">技能</span>
+                <span class="skill-btn-kbd">/</span>
+                <span class="skill-btn-clear" role="button" tabindex="0" aria-label="清除技能" hidden>×</span>
+              </button>
+              <button type="button" class="chat-queue-hint" id="chatQueueHint" hidden title="当前任务结束后自动发送">排队发送</button>
+            </div>
+            <div class="footer-right">
+              <select id="chatExecMode" data-scene="composer" title="执行模式" aria-label="执行模式">
+                <option value="auto">自动</option><option value="ask">主动询问</option>
+              </select>
+              <select id="llmPickerFooter" class="model-pill" data-scene="composer" title="LLM 模型"></select>
+              <button type="submit" id="sendBtn" class="send-btn" data-state="idle" title="发送（Enter）· Shift+Enter 换行">↑</button>
+            </div>
+          </div>
+        </form>
+      </aside>
+
+      <!-- 浮卡宽度拖柄（右边缘 col-resize）-->
+      <div class="chat-floater-resize" id="chatFloaterResize"></div>
+
+      <!-- 收起态 pill：最小化后点击展开 -->
+      <div class="chat-collapsed-pill" id="chatCollapsedPill" hidden>
+        <span class="brand-logo"><img src="/static/assets/brand/adcreativebuddy-icon.svg" alt="AdCreativeBuddy"></span>
+        <span class="pill-title" id="pillTitle">对话</span>
+        <button type="button" class="icon-btn-32" id="btnChatExpand" title="展开">⟳</button>
+      </div>
+
+      <!-- 隐藏 artifact 面板（迁入消息流 + 画布）兼容老 JS -->
+      <div hidden>
+        <div id="artifactEmpty"></div>
+        <div id="artifactCard" hidden>
+          <img id="artifactImg">
+          <a id="artifactUrl"></a>
+          <a id="mpsUrl"></a>
+          <pre id="artifactPrompt"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──────── VIEW: skill-market ──────── -->
+    <section class="view view-skill-market" data-view="skill-market" hidden>
+      <div class="market-wrap">
+        <div class="market-head">
+          <span class="eyebrow">SKILL MARKET</span>
+          <h2>能力市场</h2>
+          <p class="dim">所有已装载的 skill。用一句话描述你想做的事，AI 帮你找到最合适的能力。</p>
+          <div class="skill-search">
+            <span class="skill-search-spark">✦</span>
+            <input type="search" id="skillSearch" autocomplete="off"
+                   placeholder="例如：把商品图做成爆款广告 / 生成可玩试玩广告 / 亚马逊 A+ 图">
+            <button type="button" class="btn-primary" id="skillSearchBtn">AI 搜索</button>
+          </div>
+          <div class="search-chips" id="skillSearchChips">
+            <button data-q="爆款广告复刻">爆款广告复刻</button>
+            <button data-q="游戏试玩">游戏试玩</button>
+            <button data-q="亚马逊 A+ 图">亚马逊 A+ 图</button>
+            <button data-q="商品理解">商品理解</button>
+          </div>
+        </div>
+        <div class="skill-search-status" id="skillSearchStatus" hidden></div>
+        <div class="skill-grid" id="skillGrid"></div>
+      </div>
+    </section>
+
+    <!-- ──────── VIEW: Skill 详情 ──────── -->
+    <section class="view view-skill-detail" data-view="skill-detail" hidden>
+      <div class="studio-page narrow">
+        <button type="button" class="sd-back" id="btnSkillDetailBack">← 返回能力市场</button>
+        <article class="skill-detail-card">
+          <div class="sd-cover" id="sdCover"></div>
+          <div class="sd-body">
+            <span class="eyebrow">SKILL</span>
+            <h2 id="sdName">—</h2>
+            <p class="sd-desc" id="sdDesc"></p>
+            <div class="sd-chips" id="sdChips"></div>
+
+            <div class="sd-section">
+              <h3>可执行脚本</h3>
+              <div class="tools" id="sdScripts"></div>
+            </div>
+
+            <div class="sd-section">
+              <h3>SKILL.md 内容</h3>
+              <pre class="sd-body-text" id="sdBody"></pre>
+            </div>
+
+            <div class="sd-actions">
+              <button type="button" class="btn-primary" id="btnSkillDetailGo">新建会话</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ──────── VIEW: Playable Studio ──────── -->
+    <section class="view view-studio" data-view="studio-playable" hidden>
+      <div class="studio-page">
+        <div class="studio-page-hero">
+          <img src="/static/assets/home/v10/playable-real-hero.webp?v=20261201-13" alt="">
+          <div class="studio-page-hero-copy">
+            <span class="eyebrow">PLAYABLE STUDIO</span>
+            <h2>把游戏与创意，变成可玩广告</h2>
+            <p>游戏试玩 · 创意转互动创意 —— 从一句描述到可离线打开的 playable ad。</p>
+          </div>
+        </div>
+
+        <div class="studio-primary-grid">
+          <article class="studio-primary-card" data-target="playable-form" tabindex="0" role="button">
+            <div class="studio-primary-cover">
+              <img src="/static/assets/home/v10/playable-square-ad.webp?v=20261201-13" alt="游戏试玩广告">
+              <span class="feat-badge">NEW</span>
+            </div>
+            <div class="studio-primary-body">
+              <div class="studio-primary-title">游戏试玩</div>
+              <div class="studio-primary-desc">上传玩法视频 + UI 参考图 → 单文件 HTML 试玩广告</div>
+              <div class="studio-primary-tag">playable-ad-forge</div>
+            </div>
+          </article>
+          <article class="studio-primary-card" data-target="interactive-form" tabindex="0" role="button">
+            <div class="studio-primary-cover">
+              <img src="/static/assets/home/v10/playable-square-interactive.webp?v=20261201-13" alt="创意转互动">
+            </div>
+            <div class="studio-primary-body">
+              <div class="studio-primary-title">创意转互动</div>
+              <div class="studio-primary-desc">上传创意视频 / 图片 + 补充信息 → 互动创意 HTML</div>
+              <div class="studio-primary-tag">Creative → Interactive</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="studio-skill-section">
+          <div class="studio-skill-head">
+            <h3>更多试玩能力</h3>
+            <span class="dim">试玩衍生 · 游戏资产</span>
+          </div>
+          <div class="studio-more-grid">
+            <article class="studio-more-card" data-target="playable-derive-form" tabindex="0" role="button">
+              <div class="studio-more-cover">
+                <img src="/static/assets/home/v10/playable-real-derive.webp?v=20261201-13" alt="试玩衍生">
+                <span class="feat-badge">NEW</span>
+              </div>
+              <div class="studio-more-body">
+                <div class="studio-more-title">试玩衍生</div>
+                <div class="studio-more-desc">已有试玩 HTML → 换皮 / 同款变体 → 新的单文件可玩广告</div>
+                <div class="studio-primary-tag">playable-to-playable</div>
+              </div>
+            </article>
+            <article class="studio-more-card" data-target="asset-form" tabindex="0" role="button">
+              <div class="studio-more-cover">
+                <img src="/static/assets/home/v10/playable-real-assets.webp?v=20261201-13" alt="游戏资产生成">
+              </div>
+              <div class="studio-more-body">
+                <div class="studio-more-title">游戏资产生成</div>
+                <div class="studio-more-desc">参考图 + 素材说明 → 试玩美术素材包</div>
+                <div class="studio-primary-tag">code2image</div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──────── VIEW: 游戏试玩 表单提交页 ──────── -->
+    <section class="view view-studio" data-view="playable-form" hidden>
+      <div class="studio-page">
+        <div class="launch-card">
+          <div class="launch-media">
+            <img class="launch-image" src="/static/assets/home/v10/playable-square-ad.webp?v=20261201-13" alt="">
+            <div class="launch-media-badge">🎮 PLAYABLE AD</div>
+          </div>
+          <form class="launch-form" id="playableForm" autocomplete="off">
+            <div class="lf-head">
+              <span class="eyebrow">PLAYABLE AD</span>
+              <h2>游戏试玩</h2>
+              <p class="dim">上传玩法视频与 UI 参考图，补充玩法与下载链接，自动生成同玩法的试玩广告。</p>
+            </div>
+
+            <div class="lf-row">
+              <label class="lf-label">游戏试玩视频 <em>（选填，可加多个）</em></label>
+              <div class="upload-slots" id="playableVideoSlots"></div>
+              <button type="button" class="upload-add" id="btnPlayableAddVideo">＋ 添加视频</button>
+            </div>
+
+            <div class="lf-row">
+              <label class="lf-label">游戏 UI 参考图 <em>（可多张）</em></label>
+              <div class="upload-slots" id="playableUiSlots"></div>
+              <button type="button" class="upload-add" id="btnPlayableAddUi">＋ 添加图片</button>
+            </div>
+
+            <div class="lf-row">
+              <label class="lf-label" for="playableNotes">玩法补充 <span class="lf-count" id="playableNotesCount">0/5000</span></label>
+              <textarea id="playableNotes" class="lf-input" maxlength="5000" rows="4"
+                        placeholder="例如：三消玩法 · 10 关 · 连击特效 · 结尾引导下载"></textarea>
+            </div>
+
+            <div class="lf-row">
+              <label class="lf-label" for="playableCta">CTA 链接</label>
+              <input type="url" id="playableCta" class="lf-input"
+                     placeholder="https://www.xxx.download.apk">
+            </div>
+
+            <button type="submit" class="btn-primary lf-submit" id="btnPlayableSubmit">开始生成试玩广告</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──────── VIEW: 创意转互动 表单提交页 ──────── -->
+    <section class="view view-studio" data-view="interactive-form" hidden>
+      <div class="studio-page">
+        <div class="launch-card">
+          <div class="launch-media">
+            <img class="launch-image" src="/static/assets/home/v10/playable-square-interactive.webp?v=20261201-13" alt="">
+            <div class="launch-media-badge">✨ CREATIVE → INTERACTIVE</div>
+          </div>
+          <form class="launch-form" id="interactiveForm" autocomplete="off">
+            <div class="lf-head">
+              <span class="eyebrow">CREATIVE → INTERACTIVE</span>
+              <h2>创意转互动</h2>
+              <p class="dim">上传创意视频或图片，补充创意说明与下载链接，转成可点击、可游玩的互动创意。</p>
+            </div>
+
+            <div class="lf-row">
+              <label class="lf-label">创意视频 / 图片 <em>（必填，可加多个）</em></label>
+              <div class="upload-slots" id="interactiveAssetSlots"></div>
+              <button type="button" class="upload-add" id="btnInteractiveAddAsset">＋ 添加视频 / 图片</button>
+            </div>
+
+            <div class="lf-row">
+              <label class="lf-label" for="interactiveNotes">创意补充信息 <span class="lf-count" id="interactiveNotesCount">0/5000</span></label>
+              <textarea id="interactiveNotes" class="lf-input" maxlength="5000" rows="4"
+                        placeholder="例如：把「夏日冰饮」的卖点做成一个 15 秒互动小游戏，结尾引导下载"></textarea>
+            </div>
+
+            <div class="lf-row">
+              <label class="lf-label" for="interactiveCta">CTA 链接</label>
+              <input type="url" id="interactiveCta" class="lf-input"
+                     placeholder="https://www.xxx.download.apk">
+            </div>
+
+            <button type="submit" class="btn-primary lf-submit" id="btnInteractiveSubmit">开始生成互动创意</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──────── VIEW: 游戏资产生成（code2image）表单页 ──────── -->
+    <section class="view view-studio" data-view="asset-form" hidden>
+      <div class="studio-page">
+        <div class="launch-card">
+          <div class="launch-media">
+            <img class="launch-image" src="/static/assets/home/v10/playable-real-assets.webp?v=20261201-13" alt="">
+            <div class="launch-media-badge">🎨 CODE2IMAGE</div>
+          </div>
+          <form class="launch-form" id="assetForm" autocomplete="off">
+            <div class="lf-head">
+              <span class="eyebrow">CODE2IMAGE</span>
+              <h2>游戏资产生成</h2>
+              <p class="dim">可上传若干参考图（可选）并描述需要的素材，生成可直接用于试玩的美术素材包。</p>
+            </div>
+
+            <div class="lf-row">
+              <label class="lf-label">参考图 <em>（可选，可多张）</em></label>
+              <div class="upload-slots" id="c2iRefsSlots"></div>
+              <p class="lf-hint">不上传参考图也可以直接按文字说明生成。</p>
+              <button type="button" class="upload-add" id="btnC2iAddRef">＋ 添加图片</button>
+            </div>
+
+            <div class="lf-row">
+              <label class="lf-label" for="c2iNotes">游戏素材说明 <span class="lf-count" id="c2iNotesCount">0/5000</span></label>
+              <textarea id="c2iNotes" class="lf-input" maxlength="5000" rows="4"
+                        placeholder="例如：需要八色玻璃球、透明试管、蓝色按钮三态与深色网格背景，交付透明 PNG、图集与加载代码"></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary lf-submit" id="btnC2iSubmit">生成素材包</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──────── VIEW: Image Studio ──────── -->
+    <section class="view view-studio" data-view="studio-image" hidden>
+      <div class="studio-page">
+        <div class="studio-page-hero">
+          <img src="/static/assets/home/v10/studio-image-hero.webp?v=20261201-13" alt="">
+          <div class="studio-page-hero-copy">
+            <span class="eyebrow">IMAGE STUDIO</span>
+            <h2>从创意到成套视觉</h2>
+            <p>单图复刻与裂变 · 电商组图 / A+ / 九图 · 多比例适配 · 人群个性化九图 —— 让一张商品图长出一整套广告素材。</p>
+          </div>
+        </div>
+
+        <div class="studio-primary-grid">
+          <article class="studio-primary-card" data-target="image-single-form" tabindex="0" role="button">
+            <div class="studio-primary-cover">
+              <img src="/static/assets/home/v10/form-img-single.webp?v=20261201-13" alt="单图生成">
+              <span class="feat-badge">NEW</span>
+            </div>
+            <div class="studio-primary-body">
+              <div class="studio-primary-title">单图生成</div>
+              <div class="studio-primary-desc">参考广告图 + 商品图 + 主体描述 → 1:1 复刻或四策略创意裂变</div>
+              <div class="studio-primary-tag">ad-image-replica</div>
+            </div>
+          </article>
+          <article class="studio-primary-card" data-target="image-grid-form" tabindex="0" role="button">
+            <div class="studio-primary-cover">
+              <img src="/static/assets/home/v10/form-img-grid.webp?v=20261201-13" alt="九图生成">
+            </div>
+            <div class="studio-primary-body">
+              <div class="studio-primary-title">九图生成</div>
+              <div class="studio-primary-desc">参考九宫格 + 商品图 + 主体描述 → 九张投放单图 + 3×3 画布</div>
+              <div class="studio-primary-tag">nine-grid-ad-replica</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="studio-skill-section">
+          <div class="studio-skill-head">
+            <h3>更多图片制作技能</h3>
+            <span class="dim">电商组图 / A+ / 单多九图 · 多比例适配 · 人群个性化九图</span>
+          </div>
+          <div class="studio-skill-grid" id="studioImageSkillGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──────── VIEW: 单图生成 表单页 ──────── -->
+    <section class="view view-studio" data-view="image-single-form" hidden>
+      <div class="studio-page">
+        <div class="launch-card">
+          <div class="launch-media">
+            <img class="launch-image" src="/static/assets/home/v10/form-img-single.webp?v=20261201-8" alt="">
+            <div class="launch-media-badge">🖼 AD IMAGE REPLICA</div>
+          </div>
+          <form class="launch-form" id="imageSingleForm" autocomplete="off">
+            <div class="lf-head">
+              <span class="eyebrow">AD IMAGE REPLICA</span>
+              <h2>单图生成</h2>
+              <p class="dim">给参考广告图 + 商品图 + 主体描述，复刻同版式、换成本品的一张广告图。</p>
+            </div>
+
+            <div class="lf-row">
+              <label class="lf-label">参考广告图 <em>（必填，可多张）</em></label>
+              <div class="upload-slots" id="imgSingleRefSlots"></div>
+              <button type="button" class="upload-add" id="btnImgSingleAddRef">＋ 添加参考图</button>
+            </div>
+
+            <div class="lf-row">
+              <label class="lf-label">商品图 <em>（必填，1–5 张）</em></label>
+              <div class="upload-slots" id="imgSingleProductSlots"></div>
+              <button type="button" class="upload-add" id="btnImgSingleAddProduct">＋ 添加商品图</button>
+            </div>
+
+            <div class="lf-row">
+              <label class="lf-label" for="imgSingleNotes">主体描述 <span class="lf-count" id="imgSingleNotesCount">0/5000</span></label>
+              <textarea id="imgSingleNotes" class="lf-input" maxlength="5000" rows="4"
+                        placeholder="例如：无线降噪耳机，白底，突出主动降噪与 40 小时续航"></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary lf-submit" id="btnImgSingleSubmit">开始生成单图</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──────── VIEW: 九图生成 表单页 ──────── -->
+    <section class="view view-studio" data-view="image-grid-form" hidden>
+      <div class="studio-page">
+        <div class="launch-card">
+          <div class="launch-media">
+            <img class="launch-image" src="/static/assets/home/v10/form-img-grid.webp?v=20261201-8" alt="">
+            <div class="launch-media-badge">▦ NINE GRID REPLICA</div>
+          </div>
+          <form class="launch-form" id="imageGridForm" autocomplete="off">
+            <div class="lf-head">
+              <span class="eyebrow">NINE GRID AD REPLICA</span>
+              <h2>九图生成</h2>
+              <p class="dim">给参考九宫格 + 商品图 + 主体描述，生成九张投放单图并在画布展示 3×3。</p>
+            </div>
+
+            <div class="lf-row">
+              <label class="lf-label">参考九宫格 <em>（必填，1 张 3×3 合图）</em></label>
+              <div class="upload-slots" id="imgGridRefSlots"></div>
+              <button type="button" class="upload-add" id="btnImgGridAddRef">＋ 添加参考九宫格</button>
+            </div>
+
+            <div class="lf-row">
+              <label class="lf-label">商品图 <em>（必填，1–5 张）</em></label>
+              <div class="upload-slots" id="imgGridProductSlots"></div>
+              <button type="button" class="upload-add" id="btnImgGridAddProduct">＋ 添加商品图</button>
+            </div>
+
+            <div class="lf-row">
+              <label class="lf-label" for="imgGridNotes">主体描述 <span class="lf-count" id="imgGridNotesCount">0/5000</span></label>
+              <textarea id="imgGridNotes" class="lf-input" maxlength="5000" rows="4"
+                        placeholder="例如：便携咖啡机，主打一键萃取与便携，面向通勤人群"></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary lf-submit" id="btnImgGridSubmit">开始生成九图</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──────── VIEW: 试玩衍生 表单页 ──────── -->
+    <section class="view view-studio" data-view="playable-derive-form" hidden>
+      <div class="studio-page">
+        <div class="launch-card">
+          <div class="launch-media">
+            <img class="launch-image" src="/static/assets/home/v10/playable-real-derive.webp?v=20261201-13" alt="">
+            <div class="launch-media-badge">🎮 PLAYABLE DERIVE</div>
+          </div>
+          <form class="launch-form" id="playableDeriveForm" autocomplete="off">
+            <div class="lf-head">
+              <span class="eyebrow">PLAYABLE → PLAYABLE</span>
+              <h2>试玩衍生</h2>
+              <p class="dim">给一个已有试玩 HTML（上传或链接）+ 玩法补充 + CTA，生成同玩法的新单文件试玩广告。</p>
+            </div>
+
+            <div class="lf-row">
+              <label class="lf-label">游戏试玩 HTML <em>（本地上传或填链接）</em></label>
+              <div class="upload-slots" id="deriveHtmlSlots"></div>
+              <button type="button" class="upload-add" id="btnDeriveAddHtml">＋ 上传 HTML 文件</button>
+              <input type="url" id="deriveHtmlUrl" class="lf-input"
+                     placeholder="或填写 HTML 链接：https://…/playable.html">
+            </div>
+
+            <div class="lf-row">
+              <label class="lf-label" for="deriveNotes">玩法补充 <span class="lf-count" id="deriveNotesCount">0/5000</span></label>
+              <textarea id="deriveNotes" class="lf-input" maxlength="5000" rows="4"
+                        placeholder="可选：保留哪些玩法、要改哪些关卡/难度/结束卡时机"></textarea>
+            </div>
+
+            <div class="lf-row">
+              <label class="lf-label" for="deriveCta">CTA 链接</label>
+              <input type="url" id="deriveCta" class="lf-input"
+                     placeholder="可选：https://www.xxx.download.apk">
+            </div>
+
+            <button type="submit" class="btn-primary lf-submit" id="btnDeriveSubmit">开始生成衍生试玩</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──────── VIEW: 商品理解 ──────── -->
+    <section class="view view-studio" data-view="product" hidden>
+      <div class="studio-page narrow">
+        <div class="simple-page-head">
+          <span class="eyebrow">PRODUCT INTELLIGENCE</span>
+          <h2>📦 商品理解</h2>
+          <p class="dim">多视角商品图 → 外观 / 功能 / 卖点归并 → 可直接喂给生图 skill 的商品档案。</p>
+        </div>
+        <div class="feature-panel">
+          <h3>上传或给出商品图 URL</h3>
+          <textarea id="productInput" rows="5" placeholder="描述商品 + 可选图片 URL（后端走 vision 分析）"></textarea>
+          <button class="btn-primary" id="btnProductGo">新建会话并开工</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──────── VIEW: 爆款洞察 Studio ──────── -->
+    <section class="view view-studio view-trend" data-view="trend" hidden>
+      <div class="studio-page is-shell">
+        <!-- 顶栏：单行标题 + 极简分段导航 + 聚合指标 + 日期 -->
+        <header class="ti-header" id="tiHeader">
+          <div class="ti-header-left">
+            <h2 class="ti-title">爆款洞察</h2>
+            <nav class="ti-tabs" role="tablist" aria-label="洞察视图切换">
+              <button type="button" class="ti-tab trend-entry on" data-radar-mode="hotspot">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="2"/><path d="M4.8 4.8a4.5 4.5 0 0 0 0 6.4M11.2 4.8a4.5 4.5 0 0 1 0 6.4M2.6 2.6a7.6 7.6 0 0 0 0 10.8M13.4 2.6a7.6 7.6 0 0 1 0 10.8"/></svg>
+                <span>热点雷达</span>
+              </button>
+              <button type="button" class="ti-tab trend-entry" data-radar-mode="ecom">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12" rx="2.2"/><circle cx="5.8" cy="5.8" r="1.1"/><path d="M14 10.4 10.8 7.4 4.5 14"/></svg>
+                <span>爆款图片</span>
+              </button>
+              <button type="button" class="ti-tab trend-entry" data-radar-mode="trend">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12.5 6 8.5l2.8 2.6L14 5"/><path d="M10.5 5H14v3.5"/></svg>
+                <span>爆款趋势</span>
+              </button>
+            </nav>
+          </div>
+          <div class="ti-header-right">
+            <select id="hsDate" class="ti-select" data-scene="header" aria-label="选择数据日期"></select>
+            <button class="ti-btn" id="tiRefresh" type="button">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5.5A6 6 0 1 1 12.8 3"/><path d="M14 2v4h-4"/></svg>
+              <span>刷新</span>
+            </button>
+            <div class="ti-more">
+              <button class="ti-icon-btn" id="tiMoreBtn" type="button" aria-label="更多操作" aria-expanded="false">⋯</button>
+              <div class="ti-more-menu" id="tiMoreMenu" hidden>
+                <button type="button" id="hsJudge">采集 / 更新热点</button>
+                <button type="button" id="ecPull">采集爆款图片</button>
+                <button type="button" id="trRebuild">重建趋势索引</button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- 主工作台（无冗余外框，直接在浅灰画布上呼吸） -->
+        <div class="trend-main is-workspace" id="hotspotBlock">
+          <!-- 隐藏保留标题占位以兼容 JS 同步更新 -->
+          <div class="is-sr-only" aria-hidden="true">
+            <h3 id="hsMainTitle">热点雷达</h3>
+            <p id="hsMainDesc"></p>
+            <span id="hsModeName"></span>
+            <span id="hsModeHint"></span>
+          </div>
+
+          <!-- 判定进度（只在运行时显示） -->
+          <div class="hs-progress" id="hsProgress" hidden>
+            <div class="hs-progress-row">
+              <span class="hs-progress-stage" id="hsProgressStage">准备中…</span>
+              <span class="hs-progress-num" id="hsProgressNum"></span>
+            </div>
+            <div class="hs-progress-bar"><i id="hsProgressBar"></i></div>
+          </div>
+
+          <!-- 热点核心指标带 -->
+          <div class="ti-kpi" id="hsStatBand"></div>
+
+          <div id="hsModeBody" hidden></div>
+
+          <!-- ══ 爆款图片 ══ -->
+          <div id="hsEcomPanel" hidden>
+            <div class="ti-kpi" id="ecMetricBand"></div>
+            <div class="ti-note" id="ecDegraded" hidden></div>
+            <div class="ti-filter">
+              <div class="ti-filter-row">
+                <div class="ti-search">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
+                  <input id="ecQuery" placeholder="搜索商品关键词，如 面霜 / 耳机 / 连衣裙" autocomplete="off">
+                </div>
+                <select id="ecGroup" class="ti-select" data-scene="filter" data-default="" data-placeholder="全部分组" aria-label="类目"></select>
+                <select id="ecDate" class="ti-select" data-scene="filter" data-placeholder="全部日期" aria-label="数据日期"></select>
+                <div class="ti-seg" id="ecPlatforms" aria-label="平台"></div>
+              </div>
+              <div class="ti-filter-row ti-filter-row-2">
+                <span class="ti-stream-hint" id="ecStreamHint"></span>
+                <span class="ti-result-count">仅作参考，非投放数据</span>
+                <span class="ti-sr-only" id="ecError"></span>
+                <span class="ti-sr-only" id="ecDateLabel"></span>
+              </div>
+            </div>
+            <div class="ec-progress" id="ecProgress" hidden>
+              <div class="ec-progress-row"><span id="ecProgressStage">采集中…</span><span class="num" id="ecProgressPct"></span></div>
+              <div class="ec-progress-bar"><i id="ecProgressBar"></i></div>
+            </div>
+            <div class="ti-layout">
+              <div class="ti-list-col">
+                <div class="ti-products" id="ecGrid"><div class="ti-empty">加载中…</div></div>
+                <button class="ti-btn ti-more-btn" id="ecMore" type="button" hidden>加载更多</button>
+              </div>
+              <aside class="ti-detail ec-insight" id="ecInsight">
+                <div class="ti-detail-inner" id="ecInsightBody">
+                  <div class="ti-empty">点击左侧商品卡查看详情</div>
+                </div>
+              </aside>
+            </div>
+          </div>
+
+          <!-- ══ 爆款趋势 ══ -->
+          <div id="hsTrendPanel" hidden>
+            <div class="ti-filter ti-trend-toolbar" id="trFilters">
+              <div class="ti-seg" id="trMetricSeg">
+                <button type="button" class="on" data-metric="ctr">CTR</button>
+                <button type="button" data-metric="cvr">CVR</button>
+                <button type="button" data-metric="roi">GMV/消耗</button>
+              </div>
+              <div class="ti-seg" id="trDaysSeg">
+                <button type="button" data-days="3">3 期</button>
+                <button type="button" data-days="7">7 期</button>
+                <button type="button" class="on" data-days="14">14 期</button>
+              </div>
+              <div class="ti-seg" id="trDirSeg">
+                <button type="button" class="on" data-dir="rising">上升</button>
+                <button type="button" data-dir="falling">下降</button>
+                <button type="button" data-dir="flat">持平</button>
+              </div>
+              <select id="trCategory" class="ti-select" data-scene="filter" data-default="" aria-label="按品类筛选"><option value="">全部品类</option></select>
+              <select id="trEvidence" class="ti-select" data-scene="filter" data-default="" aria-label="证据等级">
+                <option value="">全部证据</option><option value="A">A</option><option value="B">B</option>
+                <option value="C">C</option><option value="A,B">A / B</option>
+              </select>
+              <select id="trMinImp" class="ti-select" data-scene="filter" data-default="0" aria-label="最低曝光">
+                <option value="0">曝光不限</option><option value="3000">曝光 ≥3k</option>
+                <option value="5000">曝光 ≥5k</option><option value="10000">曝光 ≥1w</option>
+                <option value="30000">曝光 ≥3w</option>
+              </select>
+              <select id="trForm" class="ti-select" data-scene="filter" data-default="2277" aria-label="画幅">
+                <option value="2277" data-count="2277" data-scene-count="1">九图</option>
+                <option value="311" data-count="311" data-scene-count="1">方图</option>
+                <option value="711" data-count="711" data-scene-count="1">横图</option>
+                <option value="712" data-count="712" data-scene-count="1">竖图</option>
+              </select>
+              <button class="ti-chip-btn" id="trFeatureChip" type="button" hidden></button>
+              <span class="ti-info" id="trPolicyInfo" title="观察性趋势，非因果；门槛与口径见说明">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v3.4M8 5.2h.01"/></svg>
+              </span>
+              <details class="ti-policy" id="trPolicyBox" hidden><summary>口径说明</summary><div id="trPolicy"></div></details>
+            </div>
+
+            <div class="ti-note warn" id="trStale" hidden></div>
+            <div class="ti-note bad" id="trError" hidden></div>
+            <div class="ec-progress" id="trProgress" hidden>
+              <div class="ec-progress-row"><span id="trProgressStage">构建中…</span><span class="num" id="trProgressPct"></span></div>
+              <div class="ec-progress-bar"><i id="trProgressBar"></i></div>
+            </div>
+
+            <div class="ti-layout ti-trend-layout">
+              <div class="ti-list-col">
+                <div class="ti-list-head">
+                  <div><div class="ti-list-title" id="trListTitle">上升素材</div><span class="ti-stream-hint" id="trListHint"></span></div>
+                  <div class="ti-list-badges" id="trListBadges"></div>
+                </div>
+                <div class="tr-list" id="trList"><div class="ti-empty">加载中…</div></div>
+                <button class="ti-btn ti-more-btn" id="trMore" type="button" hidden>加载更多</button>
+              </div>
+              <aside class="ti-detail tr-sidebar" id="trSidebar">
+                <div class="tr-side-card">
+                  <div class="tr-side-head"><span id="trFeatureTitle">上升特征</span><span class="tr-side-badge" id="trFeatureCoverage">—</span></div>
+                  <div class="tr-featureboard" id="trFeatureBoard"><div class="ti-empty">加载中…</div></div>
+                  <div class="tr-side-note">倍数为组内中位 CTR ÷ 全样本中位，只表示共现与相对表现，不是因果。</div>
+                </div>
+                <div class="tr-side-card">
+                  <div class="tr-side-head"><span>季节性日历</span></div>
+                  <div class="tr-season" id="trSeason"><div class="ti-empty">加载中…</div></div>
+                </div>
+                <div class="tr-side-card">
+                  <div class="tr-side-head"><span>辅助分组</span></div>
+                  <div class="tr-aux" id="trAux"></div>
+                </div>
+                <div class="tr-side-card">
+                  <div class="tr-side-head"><span>爆款库对照</span></div>
+                  <div class="tr-libref" id="trLibRef"></div>
+                </div>
+              </aside>
+            </div>
+            <div class="tr-detail" id="trDetail" hidden></div>
+          </div>
+
+          <!-- ══ 热点雷达 ══ -->
+          <div class="ti-filter" id="hsFilterBar">
+            <div class="ti-filter-row">
+              <div class="ti-search">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
+                <input id="hsQuery" placeholder="搜索热点，如 赛事 / 演出 / 科技" autocomplete="off">
+              </div>
+              <button type="button" class="ti-switch" id="hsOnlyBorrowable" aria-pressed="true">
+                <i></i><span>仅看可借势</span>
+              </button>
+              <div class="ti-seg" id="hsLevels" aria-label="热度档位">
+                <button type="button" data-level="" class="on" title="全部热度档位">全部</button>
+                <button type="button" data-level="S" title="S：热度 ≥ 90">S</button>
+                <button type="button" data-level="A" title="A：热度 70–89">A</button>
+                <button type="button" data-level="B" title="B：热度 50–69">B</button>
+                <button type="button" data-level="C" title="C：热度 < 50">C</button>
+              </div>
+            </div>
+            <div class="ti-filter-row ti-filter-row-2">
+              <div class="ti-source-bar" id="hsSourceBar"></div>
+              <span class="ti-result-count" id="hsResultCount"></span>
+              <span class="ti-sr-only" id="hsStreamHint"></span>
+              <span class="ti-sr-only" id="hsBadges"></span>
+            </div>
+          </div>
+
+          <div class="ti-layout hs-layout is-two-col" id="hsLayout">
+            <div class="ti-list-col">
+              <div class="ti-list ti-hot-list" id="hsList">
+                <div class="ti-empty">加载中…</div>
+              </div>
+            </div>
+            <aside class="ti-detail hs-insight" id="hsInsight" aria-label="事件洞察">
+              <div class="ti-detail-inner" id="hsInsightBody">
+                <div class="ti-empty">点击左侧热点查看判断与类目映射</div>
+              </div>
+            </aside>
+          </div>
+
+          <!-- 爆点解析结果：独立弹窗 -->
+          <div class="hs-doc-modal" id="hsDocModal" hidden role="dialog"
+               aria-modal="true" aria-label="爆点解析结果">
+            <div class="hs-doc-modal-panel">
+              <div class="hs-doc-modal-head">
+                <div class="hs-doc-modal-title">
+                  <span class="eyebrow">INSIGHT</span>
+                  <b id="hsDocModalTitle">爆点解析结果</b>
+                </div>
+                <div class="hs-doc-modal-actions">
+                  <span class="hs-doc-modal-hint" id="hsDocModalHint"></span>
+                  <button class="db-btn" id="hsDocModalClose" type="button">关闭</button>
+                </div>
+              </div>
+              <div class="hs-doc-modal-body" id="hsDocModalBody"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──────── VIEW: 图片制作通用技能表单 ──────── -->
+    <section class="view view-studio" data-view="image-skill-form" hidden>
+      <div class="studio-page">
+        <div class="launch-card">
+          <div class="launch-media">
+            <img class="launch-image" id="studioSkillMediaImage"
+                 src="/static/assets/home/v10/studio-image-hero.webp?v=20261201-22" alt="">
+            <div class="launch-media-badge" id="studioSkillMediaBadge">IMAGE STUDIO</div>
+          </div>
+          <form class="launch-form" id="studioSkillForm" autocomplete="off">
+            <div class="lf-head">
+              <span class="eyebrow" id="studioSkillEyebrow">IMAGE STUDIO</span>
+              <h2 id="studioSkillTitle">图片制作</h2>
+              <p class="dim" id="studioSkillDesc">上传参考图并描述需求，Agent 会按技能协议完成制作。</p>
+            </div>
+
+            <div class="lf-row">
+              <label class="lf-label">参考图 <em>（按技能要求上传）</em></label>
+              <div class="upload-slots" id="studioSkillImageSlots"></div>
+              <button type="button" class="upload-add" id="btnStudioSkillAddImage">＋ 添加参考图</button>
+            </div>
+
+            <div class="lf-row" id="studioSkillModeRow" hidden>
+              <label class="lf-label" for="studioSkillMode">裂变模式</label>
+              <select class="lf-input" id="studioSkillMode" data-scene="choice">
+                <option value="selling_points">按卖点裂变</option>
+                <option value="scenarios">按场景裂变</option>
+                <option value="ai">AI 自由策略</option>
+              </select>
+            </div>
+
+            <div class="lf-row" id="studioSkillRatioRow" hidden>
+              <label class="lf-label">目标比例 <em>（可多选，需 1 张参考图）</em></label>
+              <div class="studio-skill-ratios" id="studioSkillRatios"></div>
+            </div>
+
+            <div class="lf-row">
+              <label class="lf-label" for="studioSkillNotes">需求描述 <span class="lf-count" id="studioSkillNotesCount">0/5000</span></label>
+              <textarea id="studioSkillNotes" class="lf-input" maxlength="5000" rows="4"
+                        placeholder="描述商品、卖点、风格、场景与希望输出的图片类型"></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary lf-submit" id="btnStudioSkillSubmit">开始制作</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──────── VIEW: 人群个性化九图 表单页 ──────── -->
+    <section class="view view-studio" data-view="persona-nine-form" hidden>
+      <div class="studio-page">
+        <div class="launch-card">
+          <div class="launch-media">
+            <img class="launch-image" src="/static/assets/home/v10/card-persona-nine.webp?v=20261201-21" alt="">
+            <div class="launch-media-badge">🎯 PERSONA NINE</div>
+          </div>
+          <form class="launch-form" id="personaNineForm" autocomplete="off">
+            <div class="lf-head">
+              <span class="eyebrow">PERSONA NINE</span>
+              <h2>人群个性化九图</h2>
+              <p class="dim">同一商品按 1–5 个目标人群各出一套九图；每套的卖点、首图钩子、场景人物和文案都针对该人群。</p>
+            </div>
+
+            <div class="lf-row">
+              <label class="lf-label" for="personaFormProduct">商品信息 <em>（商品名、真实卖点、规格、品牌）</em></label>
+              <textarea id="personaFormProduct" class="lf-input" rows="3" maxlength="2000"
+                        placeholder="例如：纯钛筷子 5 双装，一体成型无涂层，耐高温不发霉"></textarea>
+            </div>
+
+            <div class="lf-row">
+              <label class="lf-label">商品照 <em>（建议 1–5 张；决定商品外观保真）</em></label>
+              <div class="upload-slots" id="personaProductSlots"></div>
+              <button type="button" class="upload-add" id="btnPersonaAddProduct">＋ 添加商品照</button>
+            </div>
+
+            <div class="lf-row">
+              <label class="lf-label" for="personaFormList">目标人群 <em>（选填，每行一个，最多 5 个；留空由 Agent 自动推荐）</em></label>
+              <textarea id="personaFormList" class="lf-input" rows="3" maxlength="1000"
+                        placeholder="例如：&#10;给娃换餐具的年轻妈妈&#10;送礼的年轻男性"></textarea>
+            </div>
+
+            <div class="lf-row">
+              <label class="lf-label" for="personaFormNotes">补充说明 <span class="lf-count" id="personaFormNotesCount">0/5000</span></label>
+              <textarea id="personaFormNotes" class="lf-input" maxlength="5000" rows="3"
+                        placeholder="补充商品卖点或本次重点；人群留空则由 Agent 自动推荐"></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary lf-submit" id="btnPersonaSubmit">开始生成人群九图</button>
+          </form>
+        </div>
+
+        <div class="persona-examples">
+          <div class="persona-examples-head">
+            <h3>示例：纯钛筷子 × 3 个人群</h3>
+            <span class="dim">同一商品，不同人群各一套九图</span>
+          </div>
+          <div class="persona-example-grid">
+            <figure class="persona-example-card">
+              <img src="/static/assets/home/v10/persona-example-1.webp" alt="全家换筷的家庭：九图示例" loading="lazy">
+              <figcaption><b>全家换筷的家庭</b><span>一次购齐 5 双，家庭聚餐够用</span></figcaption>
+            </figure>
+            <figure class="persona-example-card">
+              <img src="/static/assets/home/v10/persona-example-2.webp" alt="重视卫生的换筷者：九图示例" loading="lazy">
+              <figcaption><b>重视卫生的换筷者</b><span>担心吸水发霉，想要好清洗</span></figcaption>
+            </figure>
+            <figure class="persona-example-card">
+              <img src="/static/assets/home/v10/persona-example-3.webp" alt="挑实用礼的送礼人：九图示例" loading="lazy">
+              <figcaption><b>挑实用礼的送礼人</b><span>礼盒包装，日常用得上</span></figcaption>
+            </figure>
+          </div>
+          <p class="persona-example-note">示例展示：纯钛筷子按 3 类目标人群生成的个性化九图样例。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──────── VIEW: 创作资产 ──────── -->
+    <section class="view view-assets" data-view="assets" hidden>
+      <div class="assets-page">
+        <header class="assets-head">
+          <div>
+            <span class="eyebrow">CREATIVE ASSETS</span>
+            <h2>创作资产</h2>
+            <p class="dim">平台全部用户生成的图片、视频与试玩 HTML，自动汇总。</p>
+          </div>
+          <div class="assets-search">
+            <input type="search" id="assetSearch" placeholder="搜索标题 / 用户 / 项目">
+          </div>
+        </header>
+
+        <div class="assets-toolbar">
+          <div class="asset-filters" id="assetFilters">
+            <button type="button" class="asset-filter active" data-asset-kind="all">全部</button>
+            <button type="button" class="asset-filter" data-asset-kind="image">图片</button>
+            <button type="button" class="asset-filter" data-asset-kind="playable">试玩</button>
+            <button type="button" class="asset-filter" data-asset-kind="video">视频</button>
+          </div>
+          <select id="assetSourceFilter" class="auto-pick" data-scene="filter" data-default="" aria-label="来源筛选">
+            <option value="">全部来源</option>
+            <option value="platform">平台生成</option>
+            <option value="image_agent_chat">历史导入</option>
+          </select>
+          <label class="asset-show-hidden" id="assetShowHiddenWrap" hidden>
+            <input type="checkbox" id="assetShowHidden"> 显示已隐藏
+          </label>
+          <span class="assets-count" id="assetsCount"></span>
+        </div>
+
+        <div class="asset-grid" id="assetGrid"></div>
+        <div class="asset-empty" id="assetEmpty" hidden>
+          <p id="assetEmptyText">没有匹配的资产</p>
+          <button type="button" class="btn-primary" id="assetEmptyStart" hidden>开始创作 →</button>
+        </div>
+        <div class="assets-loadmore-wrap">
+          <button type="button" class="btn-ghost" id="assetLoadMore" hidden>加载更多</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 前端版本更新提示（当前页面版本 != 最新发布版本时弹出） -->
+<div class="modal-backdrop" id="versionModal" hidden>
+  <div class="modal version-modal">
+    <h3>发现新版本</h3>
+    <p class="dim" id="versionModalText">平台已发布新版本，刷新页面后生效。</p>
+    <p class="dim">正在执行的任务会在后台继续，刷新后点回会话即可继续查看进度。</p>
+    <div class="modal-footer">
+      <button type="button" class="btn-ghost" id="btnVersionLater">稍后</button>
+      <button type="button" class="btn-primary" id="btnVersionReload">立即刷新</button>
+    </div>
+  </div>
+</div>
+
+<!-- 新建对话弹窗 -->
+<div class="modal-backdrop" id="newSessionModal" hidden>
+  <div class="modal">
+    <h3>新建会话</h3>
+    <label class="form-row">
+      <span>标题（可选）</span>
+      <input type="text" id="newTitle" placeholder="自动用第一条消息">
+    </label>
+    <label class="form-row">
+      <span>LLM 模型（主 agent）</span>
+      <select id="newLlm" class="model-picker" data-scene="form"></select>
+    </label>
+    <label class="form-row">
+      <span>图像模型（skill 生图）</span>
+      <select id="newImage" class="model-picker" data-scene="form"></select>
+    </label>
+    <label class="form-row">
+      <span>视频模型（预留）</span>
+      <select id="newVideo" class="model-picker" data-scene="form"></select>
+    </label>
+    <fieldset class="form-row">
+      <legend>路由到 skill（不选 = 全部可用）</legend>
+      <div id="newSkillList" class="skill-check-list"><div class="dim">加载中…</div></div>
+    </fieldset>
+    <div class="modal-footer">
+      <button type="button" class="btn-ghost" id="btnModalCancel">取消</button>
+      <button type="button" class="btn-primary" id="btnModalConfirm">创建</button>
+    </div>
+  </div>
+</div>
+
+<!-- 媒体预览灯箱（点击输入框里的附件缩略图放大） -->
+<div class="media-lightbox" id="mediaLightbox" hidden>
+  <button type="button" class="media-lightbox-close" id="mediaLightboxClose" title="关闭">×</button>
+  <div class="media-lightbox-body" id="mediaLightboxBody"></div>
+</div>
+
+<!-- 创作资产详情弹层 -->
+<div class="asset-modal" id="assetModal" hidden>
+  <button type="button" class="asset-modal-close" id="assetModalClose" title="关闭">×</button>
+  <div class="asset-modal-body" id="assetModalBody"></div>
+</div>
+
+<!-- 输入框附件选择（拖拽也可触发同名上传流程） -->
+<input type="file" id="fileInput" multiple hidden>
+
+<!-- 技能选择浮层（输入 / 触发） -->
+<div class="skill-picker" id="skillPicker" hidden></div>
+
+<!-- @ 文件提及浮层（列出本会话已上传文件） -->
+<div class="skill-picker mention-picker" id="mentionPicker" hidden></div>
+
+<script src="/static/tool-labels.js?v=20261203-2"></script>
+<script src="/static/cb-select.js?v=20261203-5"></script>
+<script src="/static/app.js?v=20261215-1"></script>
+<script src="/static/session-workbench.js?v=20261203-8"></script>
+<script src="/static/hero-motion.js?v=20261205-1"></script>
+<script src="/static/home-redesign.js?v=20261207-1"></script>
+</body>
+</html>

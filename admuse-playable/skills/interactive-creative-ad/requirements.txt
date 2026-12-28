@@ -1,0 +1,5 @@
+# interactive-creative-ad Python dependencies
+Pillow>=10.0
+PyYAML>=6.0
+requests>=2.31
+playwright>=1.64,<2

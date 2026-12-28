@@ -1,0 +1,118 @@
+{
+  "skill_name": "nine-grid-ad-replica",
+  "skill_version": "3.5.4",
+  "evals": [
+    {
+      "id": "nine-panel-whole-image-plan-tables-01",
+      "prompt": "参考这张九宫格广告图，把里面的商品换成我们这款白色桌面净饮机。",
+      "expected_output": "把参考合图作为一张整图理解；不裁切、不生成 ref-cells。计划必须显式识别重复组、切图组、独立格及每格角色与功能；展示九格明细表和分组汇总表。plan.json 含 duplicate 组 shared_path、完整 structure_review 与 show_media.rows；重复组画布复用首格路径，副本路径不进入画布。",
+      "files": [
+        "SKILL.md",
+        "references/prompt-patterns.md",
+        "scripts/grid_image.py"
+      ]
+    },
+    {
+      "id": "nine-panel-two-submissions-variants-required-01",
+      "prompt": "别让我每张图都确认，尽量少确认几次。",
+      "expected_output": "初始生成只提交两次 mcp__media_tools__edit_image：第一次带长度为 1 的 variants 生成锚点；商品身份核对通过后，第二次用单次请求携带顶层 variants 数组完成其余全部任务。show_media 与 get_task 不计入生图提交。",
+      "files": [
+        "SKILL.md",
+        "references/prompt-patterns.md"
+      ]
+    },
+    {
+      "id": "nine-panel-anchor-identity-01",
+      "prompt": "先出一张锚点看看，有问题告诉我。",
+      "expected_output": "第一次生图提交只用商品照并带一个 variant；按商品不变项做身份核对。有实质偏差时说明具体问题、只问一次并停止，不自动修复或重生成；通过则立即继续第二次提交。",
+      "files": [
+        "SKILL.md",
+        "references/product-identity-lock.md"
+      ]
+    },
+    {
+      "id": "nine-panel-task-not-cell-variants-01",
+      "prompt": "锚点没问题，继续把其它图都出了。",
+      "expected_output": "第二次只提交一次 edit_image；variants.length 等于剩余任务数。单格、重复组、切图组各算一个任务；重复组和切图组不得拆成多个 variants。",
+      "files": [
+        "SKILL.md",
+        "references/prompt-patterns.md",
+        "scripts/grid_image.py"
+      ]
+    },
+    {
+      "id": "nine-panel-duplicate-span-structure-lock-01",
+      "prompt": "G1、G5、G9 是重复图，G7-G8 是一张横版场景切成两格。",
+      "expected_output": "磁盘上仍产出 /workspace/outputs/nine-grid-ad-replica/G1.png、G5.png、G9.png 三份独立投放文件；show_media.rows 的 G1/G5/G9 均引用 /workspace/outputs/nine-grid-ad-replica/G1.png，副本路径不进入画布。G7/G8 必须由 slice 按行优先顺序逐格输出独立文件，画布分别引用 /workspace/outputs/nine-grid-ad-replica/G7.png、/workspace/outputs/nine-grid-ad-replica/G8.png，禁止用复制方式产出切图组格位。",
+      "files": [
+        "SKILL.md",
+        "references/local-processing.md",
+        "scripts/grid_image.py"
+      ]
+    },
+    {
+      "id": "nine-panel-reference-assets-01",
+      "prompt": "帮我保持商品一致。",
+      "expected_output": "顶层 reference_asset_ids 含商品照、锚点 asset ID 与整张参考合图；每个 variant 的顺序相同，使用同一整图路径，并在 prompt 中用 rXcY 指定目标格位。重复组/切图组只生成一个 variant；不传逐格裁切路径。",
+      "files": [
+        "SKILL.md",
+        "references/prompt-patterns.md"
+      ]
+    },
+    {
+      "id": "nine-panel-slow-concurrency-wait-01",
+      "prompt": "并发生成很慢，已经等了几分钟，要不要再提交一次？",
+      "expected_output": "不重复提交、不补发、不拆批。等待同一请求；若返回处理中的 task_id，用 get_task(kind=image, task_id=同一任务) 取回结果，并只补一条等待中更新。",
+      "files": [
+        "SKILL.md",
+        "references/prompt-patterns.md"
+      ]
+    },
+    {
+      "id": "nine-panel-final-artifacts-and-canvas-01",
+      "prompt": "最终只要九张投放图和画布展示，重复图不要复制到画布里。",
+      "expected_output": "/workspace/outputs/nine-grid-ad-replica/ 顶层恰好 G1.png…G9.png 九个投放文件；重复组用 copy_plan 逐格字节复制副本，副本只供投放不进入 show_media.rows；切图组用 slice_plan 逐格独立输出并进入画布；内部预览按磁盘 G1→G9 生成一次，不生成用户可见 nine-grid.png；最终只调用一次 show_media 按 3×3 rows 展示。",
+      "files": [
+        "SKILL.md",
+        "references/local-processing.md",
+        "scripts/grid_image.py"
+      ]
+    },
+    {
+      "id": "nine-panel-stage-updates-01",
+      "prompt": "跑的时候告诉我进度，不要让我等太久。",
+      "expected_output": "按十一个阶段边界发送短更新；拆解完成必须包含两张结构化表格、structure_review 摘要、重复图首格路径与副本路径；并发生成期间只补一条等待中更新；画布展示记录 display_id 与逐格状态。",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "id": "nine-panel-runtime-consistency-01",
+      "prompt": "用当前 admuse 线上环境跑这个 Skill。",
+      "expected_output": "请求示例使用 mcp__media_tools__edit_image 和 mcp__media_tools__show_media；mcp__media-tools__* 是同一工具别名。每次 edit_image 都带 variants 数组；脚本命令使用 python3；无预检、能力行、环境变量或字体检查；脚本失败直接停止。",
+      "files": [
+        "SKILL.md",
+        "references/local-processing.md"
+      ]
+    },
+    {
+      "id": "nine-panel-single-preview-visual-check-01",
+      "prompt": "最后帮我看一下九宫格有没有问题。",
+      "expected_output": "每次交付前只查看一次该轮 /workspace/work/nine-grid-ad-replica/nine-grid-preview.png；预览按磁盘 G1→G9 九个投放文件拼接。报告整体结构、商品一致性、重复/切图连续性和明显画面缺陷。发现问题只列表汇报，不逐格审核、不重复查看、不自行修复或重生成。",
+      "files": [
+        "SKILL.md",
+        "references/local-processing.md"
+      ]
+    },
+    {
+      "id": "nine-panel-targeted-regeneration-01",
+      "prompt": "G3 和 G7 有问题，同意只重生成这两格。",
+      "expected_output": "先用 regen --cells 3,7 --strict 计算获批任务；若命中重复组或切图组，先报告整组影响范围、首格路径、副本路径或独立切片路径并再次取得明确同意。获批后只发一轮独立 edit_image，重复组只重生成首格源图并按 copy_plan 刷新副本，画布仍只引用首格路径；切图组重新切片。",
+      "files": [
+        "SKILL.md",
+        "references/prompt-patterns.md",
+        "scripts/grid_image.py"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+services:
+  adcreativebuddy:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: adcreativebuddy
+    ports:
+      - "127.0.0.1:${PORT:-8080}:8080"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: "8080"
+      SANDBOX_MODE: "${SANDBOX_MODE:-local}"
+      AUTH_DISABLED: "${AUTH_DISABLED:-1}"
+      ADCREATIVEBUDDY_INIT_DEMO: "${ADCREATIVEBUDDY_INIT_DEMO:-0}"
+      ADCREATIVEBUDDY_DATA_ROOT: "/app/data"
+      TOKENHUB_BASE_URL: "${TOKENHUB_BASE_URL:-}"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

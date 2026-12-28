@@ -1,0 +1,146 @@
+# 零成本 30 秒体验：ASC → MR-SAR → Prune 完整闭环
+#
+#   APO_LLM_BACKEND=mock bash scripts/run_quickstart.sh
+#
+# 本示例 **不调用任何大模型、生图服务或外部评测**：
+#   - runner.type = python        -> plugins/runner.py 是一个确定性「假模型」
+#   - evaluators 全为 python/jsonl -> plugins/evaluators.py 本地计算指标
+#   - llm.backend = mock          -> 所有角色（reviewer/cluster/optimizer/judge/verifier）
+#                                    由 apo_kit 内置的 mock 函数返回，零网络请求
+#   - MR-SAR / Prune 均带 --no-eval -> 只做离线分析与契约审计，不触发新管线运行
+#
+# 停止条件约定：loop 默认跑 2 轮判决后结束；长跑时 `touch workspace/STOP`
+# 可让 loop 在当前步后优雅退出（apo-kit loop --rounds 0 会一直跑到 STOP 出现）。
+
+project:
+  name: quickstart_mock
+  workspace: ./workspace
+  state: ./state
+
+task_prompts:
+  task: ./task/task_description.md
+  pipeline: ./task/pipeline.md
+  metrics: ./task/metrics.md
+  constraints: ./task/constraints.md
+  review_focus: ./task/review_focus.md
+  reviewer_rules: ./task/reviewer_rules.md
+  cluster_rules: ./task/cluster_rules.md
+  optimizer_rules: ./task/optimizer_rules.md
+  judge_rules: ./task/judge_rules.md
+  verifier_rules: ./task/verifier_rules.md
+  prune_system_rules: ./task/prune_system_rules.md
+  prune_refine_step1: ./task/prune_refine_step1.md
+  prune_refine_step3: ./task/prune_refine_step3.md
+
+target:
+  versions_dir: ./prompts
+  baseline_version: v0
+  files: [prompt.md]
+  invariants:
+    - file: prompt.md
+      must_contain: ["广告语"]
+
+dataset:
+  splits:
+    pilot: ./data/splits/pilot.txt
+    full: ./data/splits/full.txt
+
+# 确定性假模型：只根据 prompt 里写了什么规则产出结果，无任何 I/O 之外的副作用
+runner:
+  type: python
+  target: plugins/runner.py:run
+  output_dir: "{workspace}/runs/{run_id}/pipeline"
+
+metrics:
+  - id: quality
+    title: 文案全过率
+    role: primary
+    evaluator: quality
+    dimensions: [short, has_point]
+    review: full
+  - id: no_absolute
+    title: 无绝对化用语
+    role: guardrail
+    evaluator: no_absolute
+    review: units
+    pilot_max_drop_pp: 15
+    veto_below: 0.8
+  - id: generated
+    title: 有产出
+    role: guardrail
+    evaluator: generated
+    review: brief
+    veto_below: 0.9
+
+evaluators:
+  quality:
+    type: python
+    target: plugins/evaluators.py:quality
+  no_absolute:
+    type: python
+    target: plugins/evaluators.py:no_absolute
+  generated:
+    type: jsonl
+    path: "{run_dir}/results.jsonl"
+    case_id: case_id
+    pass: {expr: status, equals: success}
+
+trajectory:
+  spec: ./trajectory.yaml
+
+# 关键：所有 LLM/VLM 角色走内置 mock；base_url / api_key 留空，绝不发请求
+llm:
+  backend: ${APO_LLM_BACKEND:-mock}
+  base_url: ${APO_LLM_BASE_URL:-}
+  api_key: ${APO_LLM_API_KEY:-}
+  model: ${APO_LLM_MODEL:-example-model}
+
+review:
+  workers: 4
+  max_images: 0
+
+cluster: {}
+optimizer:
+  backend: llm
+  version_name: "mock_r{round}_{slug}"
+  lessons_tail: 10
+verifier:
+  backend: llm
+
+experience:
+  schema: ./task/experience.yaml
+
+parent:
+  select: agent
+
+gate:
+  pilot: {split: pilot, enabled: true}
+  full: {split: full, repeats: 2}
+
+# 【创新一 ASC】自适应步幅控制器：按实测净增益与误伤比缩放编辑距离预算
+scope_control:
+  enabled: true
+  mode: edit_lr
+  enforce: soft
+  lr_init: 0.60
+  lr_min: 0.03
+  lr_max: 0.85
+  lr_expand: 1.25
+  lr_shrink: 0.5
+  lr_deadband_pp: 1.0
+  lr_escape_stall: 4
+
+# loop 阶段只跑常规回路（ASC）；MR-SAR 与 Prune 由脚本显式以离线模式调用，
+# 这样每个阶段都可单独验证、且全程不触发新评测。
+pruning:
+  enabled: false
+
+multi_ridge:
+  mr_ablation_group_parallel: 3
+
+loop:
+  retry_sleep_s: 0
+  max_consecutive_errors: 3
+
+advanced:
+  system_prompt_dir: null

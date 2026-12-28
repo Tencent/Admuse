@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>AdCreativeBuddy · 运行追踪</title>
+<link rel="icon" type="image/svg+xml" href="/static/assets/brand/adcreativebuddy-icon.svg" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234d8dff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2321d4a4%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22url(%23g)%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2222%22%20text-anchor%3D%22middle%22%20font-size%3D%2218%22%20font-weight%3D%22900%22%20font-family%3D%22Arial%22%20fill%3D%22%2306090f%22%3E%E2%97%86%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="/static/auth.css?v=20261202q" />
+<link rel="stylesheet" href="/static/admin-trace.css?v=20261202q" />
+<link rel="stylesheet" href="/static/cb-select.css?v=20261203-5">
+</head>
+<body>
+<div class="admin-wrap trace-wrap">
+  <div class="admin-header">
+    <div class="admin-title">
+      <div class="logo">◆</div>
+      <div>
+        <h1>运行追踪</h1>
+        <p class="sub">AdCreativeBuddy · 跨会话聚合 / 会话时间线 / LLM 与工具耗时</p>
+      </div>
+    </div>
+    <div class="admin-user">
+      <div class="top-nav">
+        <a href="/admin.html">← 用户管理</a>
+        <span class="sep">·</span>
+        <a href="/">回到创作主页</a>
+      </div>
+      <span class="sep">·</span>
+      <span>当前用户: <b id="me-name">-</b></span>
+    </div>
+  </div>
+
+  <div class="trace-toolbar">
+    <div class="trace-tabs" role="tablist">
+      <button type="button" class="trace-tab active" data-tab="overview">概览</button>
+      <button type="button" class="trace-tab" data-tab="sessions">会话</button>
+    </div>
+    <div class="trace-filters">
+      <input id="trace-search" type="search" placeholder="搜索 session / 用户 / 标题 / 输入…" autocomplete="off" />
+      <select id="filter-user" title="用户"><option value="">全部用户</option></select>
+      <select id="filter-skill" title="技能"><option value="">全部技能</option></select>
+      <select id="filter-model" title="模型"><option value="">全部模型</option></select>
+      <select id="filter-status" title="状态">
+        <option value="">全部状态</option>
+        <option value="ok">完成</option>
+        <option value="error">失败</option>
+        <option value="cancelled">已中断</option>
+        <option value="incomplete">未完成</option>
+      </select>
+      <span class="trace-date-range">
+        <input type="date" id="filter-from" title="开始日期" />
+        <span>~</span>
+        <input type="date" id="filter-to" title="结束日期" />
+      </span>
+      <button class="btn ghost small" id="trace-refresh" type="button">刷新</button>
+      <button class="btn ghost small" id="export-json" type="button">导出 JSON</button>
+      <button class="btn ghost small" id="export-csv" type="button">导出 CSV</button>
+    </div>
+  </div>
+
+  <section class="trace-overview" id="trace-overview">
+    <div class="trace-kpis overview-kpis" id="overview-kpis">
+      <div class="trace-kpi blue"><div class="k">会话</div><div class="v">-</div></div>
+      <div class="trace-kpi"><div class="k">轮次</div><div class="v">-</div></div>
+      <div class="trace-kpi green"><div class="k">P50</div><div class="v">-</div></div>
+      <div class="trace-kpi warn"><div class="k">P90</div><div class="v">-</div></div>
+      <div class="trace-kpi danger"><div class="k">P99</div><div class="v">-</div></div>
+      <div class="trace-kpi purple"><div class="k">平均</div><div class="v">-</div></div>
+      <div class="trace-kpi"><div class="k">错误轮次</div><div class="v">-</div></div>
+      <div class="trace-kpi"><div class="k">Token</div><div class="v small">-</div></div>
+    </div>
+
+    <div class="trace-hint" style="margin:-4px 0 10px;">
+      Token / 模型耗时来自 LLM usage 逐次事件；没有逐次事件的历史会话仍可查看轮次、工具和 Token 汇总，但不会有逐次 LLM 明细。
+    </div>
+
+    <div class="overview-grid">
+      <div class="overview-panel wide">
+        <h3>耗时趋势 · 每日轮次 / 平均 / P90</h3>
+        <div id="trend-chart" class="trend-chart"></div>
+      </div>
+      <div class="overview-panel wide">
+        <h3>每日耗时构成 · LLM / 工具 / 等待用户 / 其他</h3>
+        <div id="composition-chart" class="composition-chart"></div>
+      </div>
+      <div class="overview-panel">
+        <h3>轮次延迟分布</h3>
+        <div id="latency-histogram" class="mini-chart"></div>
+      </div>
+      <div class="overview-panel">
+        <h3>工具 Pareto · 耗时累计</h3>
+        <div id="tool-pareto" class="mini-chart"></div>
+      </div>
+      <div class="overview-panel">
+        <h3>工具耗时 Treemap</h3>
+        <div id="tool-treemap" class="treemap-wrap"></div>
+      </div>
+      <div class="overview-panel">
+        <h3>工具延迟分布 · 箱线图</h3>
+        <div id="tool-boxplot" class="mini-chart"></div>
+      </div>
+      <div class="overview-panel">
+        <h3>Top 慢会话</h3>
+        <div id="top-sessions" class="overview-table-wrap"></div>
+      </div>
+      <div class="overview-panel">
+        <h3>Top 慢轮次</h3>
+        <div id="top-turns" class="overview-table-wrap"></div>
+      </div>
+      <div class="overview-panel">
+        <h3>模型耗时</h3>
+        <div id="model-summary" class="overview-table-wrap"></div>
+      </div>
+      <div class="overview-panel">
+        <h3>工具耗时 Top</h3>
+        <div id="overview-tools" class="overview-table-wrap"></div>
+      </div>
+      <div class="overview-panel">
+        <h3>技能分布</h3>
+        <div id="overview-skills" class="overview-table-wrap"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="trace-layout" id="trace-layout" hidden>
+    <aside class="trace-sidebar">
+      <div class="trace-side-head">
+        <div>
+          <h2>会话</h2>
+          <span class="sub" id="trace-count">加载中…</span>
+        </div>
+        <select id="trace-sort" title="排序">
+          <option value="last">最近活跃</option>
+          <option value="duration">总耗时</option>
+          <option value="turns">轮次数</option>
+          <option value="tokens">Token</option>
+          <option value="cost">费用</option>
+        </select>
+      </div>
+
+      <div class="trace-list" id="trace-list">
+        <div class="empty-hint">加载中…</div>
+      </div>
+
+      <div class="trace-pager">
+        <button class="btn ghost small" id="trace-prev" type="button">← 上一页</button>
+        <span id="trace-page-info">-</span>
+        <button class="btn ghost small" id="trace-next" type="button">下一页 →</button>
+      </div>
+    </aside>
+
+    <section class="trace-detail" id="trace-detail">
+      <div class="trace-empty">
+        <div class="trace-empty-icon">◷</div>
+        <h3>选择一个会话</h3>
+        <p>点击左侧 session id，查看整个会话的轮次时间线、工具耗时和 Token 汇总。</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="/static/cb-select.js?v=20261203-5"></script>
+<script src="/static/js/admin-trace.js?v=20261202q"></script>
+</body>
+</html>

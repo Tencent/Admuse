@@ -1,0 +1,17 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment & credentials
+.env
+.env.*
+!.env.example
+
+# APO runtime state & workspace artifacts (when running experiments locally)
+workspace/
+state/
+runs/
+*.lock
+.image_slots/
+.DS_Store

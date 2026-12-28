@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>AdMuse Playable</title>
+  <link rel="stylesheet" href="gallery.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="gallery.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#">✦ AdMuse <span>Playable</span></a>
+    <nav></nav>
+    <a id="language" lang="en" href="?lang=en">English</a>
+  </header>
+  <main>
+    <img class="cover" src="cover.webp" alt="AdMuse Playable">
+    <div id="routes"></div>
+    <div id="collection"></div>
+    <footer>AdMuse Playable</footer>
+  </main>
+  <dialog aria-labelledby="title">
+    <div class="toolbar">
+      <button id="close" type="button"></button>
+      <strong id="title"></strong>
+      <button id="restart" type="button"></button>
+    </div>
+    <div id="stage"></div>
+    <div class="tools"><span id="hint"></span><a id="download" download></a></div>
+  </dialog>
+</body>
+</html>

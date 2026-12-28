@@ -1,28 +1,25 @@
-# Contributing to Admuse
+# Contributing to AdMuse
 
-Thanks for your interest! Admuse is a collection of agent skills that turn product imagery into high-performing video ads.
+Pick one format and include a small reproducible example with your change.
 
-## Ways to contribute
+| Area | Agent entry point | Local workspace |
+| --- | --- | --- |
+| Video | [admuse-video](admuse-video/SKILL.md) | [Video Studio](studio/video/README.md) |
+| Image | [admuse-image](admuse-image/SKILL.md) | [Image and Playable Studio](studio/image-playable/README.md) |
+| Playable | [admuse-playable](admuse-playable/SKILL.md) | [Playable setup](admuse-playable/docs/setup.md) |
 
-- **Ad samples**: PR a new sample into `assets/samples/` with a one-line rationale (why it outperformed).
-- **Effects & caption styles**: new effect packs live in `admuse-video/effects/`. See ASSETS.md for the schema.
-- **Skill prompts**: refine any skill under the skill directories; keep prompt diffs small and reproducible.
-- **Docs & translations**: README / demo site copy in other languages is very welcome.
+## Repository layout
 
-## Dev setup
+- Each `admuse-<format>/` is an installable bundle with a `SKILL.md` entry point. Keep workflow-specific instructions in `skills/` and setup guides in `docs/`.
+- Keep the two web applications under `studio/` and their dependencies in separate environments. The video app lives at `studio/video/`. Its session data still uses `production/studio/`.
+- Store image gallery artwork in `assets/image/`, shared branding in `assets/readme/` and video samples in `admuse-video/samples/`. Include a source or permission note for new material.
+- Use `README.md` for English and `README.zh.md` for the Chinese edition of each overview. Check both when renaming a path.
 
-```bash
-npx skills add tencent/admuse   # install the skill pack into Claude Code / Codex / WorkBuddy
-```
+## Before opening a pull request
 
-Render pipeline lives in `admuse-video/`; the studio UI in `studio/`.
+1. Run `npx skills add . --list` from the repository root. Check that all three entry points appear.
+2. Run the tests for the changed package. Use the setup guide for the relevant workspace and run `python -m pytest tests` from that directory.
+3. Run `python3 studio/image-playable/scripts/check_oss_hygiene.py` from the repository root. Exclude credentials, customer material, generated workspaces and private infrastructure.
+4. Explain the change in a short paragraph. For creative examples, include the prompt and an output you can share.
 
-## PR checklist
-
-- [ ] One logical change per PR
-- [ ] Sample/effect additions include a rendered example (gif/webp) or a prompt+output pair
-- [ ] No customer PII in assets
-
-## Code of conduct
-
-Be kind. We review promptly; small PRs merge faster.
+Be kind in reviews and keep each pull request focused.

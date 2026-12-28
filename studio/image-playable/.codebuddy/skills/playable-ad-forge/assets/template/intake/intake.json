@@ -1,0 +1,11 @@
+{
+  "_note": "Record only available evidence. Public listing references, if collected, are in store.json.",
+  "game_name": "",
+  "files": {},
+  "store_links": { "ios": "", "android": "" },
+  "genre": { "family": "", "id": "" },
+  "product_model": "",
+  "game_description": "",
+  "ad_networks": ["google"],
+  "hook": { "id": "", "label": "", "pitch": "" }
+}

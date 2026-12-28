@@ -1,0 +1,11 @@
+# Sentinel probe split (10 cases, parent=mock_r001_mock1_2)
+1  # [quality_gain_guard] quality 获胜守门题：baseline 0/2 -> mock_r001_mock1_2 2/2
+10  # [quality_gain_guard] quality 获胜守门题：baseline 0/2 -> mock_r001_mock1_2 2/2
+2  # [quality_gain_guard] quality 获胜守门题：baseline 0/2 -> mock_r001_mock1_2 2/2
+3  # [quality_gain_guard] quality 获胜守门题：baseline 0/2 -> mock_r001_mock1_2 2/2
+4  # [quality_guard] quality 获胜/临界守门题：baseline 0/2 -> mock_r001_mock1_2 2/2
+5  # [quality_guard] quality 获胜/临界守门题：baseline 0/2 -> mock_r001_mock1_2 2/2
+6  # [quality_guard] quality 获胜/临界守门题：baseline 0/2 -> mock_r001_mock1_2 2/2
+7  # [quality_guard] quality 获胜/临界守门题：baseline 0/2 -> mock_r001_mock1_2 2/2
+8  # [quality_guard] quality 获胜/临界守门题：baseline 0/2 -> mock_r001_mock1_2 2/2
+9  # [quality_guard] quality 获胜/临界守门题：baseline 0/2 -> mock_r001_mock1_2 2/2

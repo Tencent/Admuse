@@ -1,0 +1,28 @@
+truncate: 2000
+
+cases:
+  glob: "{run_dir}/cases/*"
+  id: dirname
+
+sources:
+  record: {file: case.json}
+
+inputs:
+  product: "record:input.product"
+  selling_point: "record:input.selling_point"
+
+steps:
+  - name: writer
+    editable: true
+    input: "record:prompt_used"
+    output: "record:output"
+    reasoning: "record:reasoning"
+
+outputs:
+  slogan: "record:output"
+
+images: []
+
+catalog:
+  product: "record:input.product"
+  slogan: "record:output"

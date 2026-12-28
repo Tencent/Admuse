@@ -1,0 +1,18 @@
+# Runtime dependencies. The host builds a per-skill venv from this file.
+#
+# SVG rasterization is pure Python; no Node or node_modules is needed to draw.
+
+cairosvg==2.7.1
+Pillow==10.4.0
+jsonschema==4.23.0
+
+# Opaque sheets must be matted to real alpha. Enable the ONNX backend and point
+# ASSET_REMBG_MODEL_PATH at a verified .onnx file. Without it, a transparent
+# sheet or an explicit per-item mask still works; anything else reports
+# rembg_missing instead of shipping an uncut sheet.
+rembg==2.0.67
+
+# Browser proof for `art.py qa`. Uncomment to enable; then run
+# `playwright install chromium` once during deployment.
+# Without it qa reports browser_missing and `pack --candidate` still exports.
+# playwright==1.49.0

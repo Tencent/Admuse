@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stepo-apo"
+version = "1.0.0"
+description = "StePO: Step-Controlled Structural Evolution and Causal Attribution for Task-Level Prompt Optimization"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+dependencies = ["PyYAML>=5.4"]
+
+[project.scripts]
+apo-kit = "apo_kit.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["apo_kit*"]
+
+[tool.setuptools.package-data]
+apo_kit = ["prompts/*.md", "prompts/**/*.md", "prompts/*.yaml", "templates/**/*", "templates/**/.*"]
+
+[tool.ruff]
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

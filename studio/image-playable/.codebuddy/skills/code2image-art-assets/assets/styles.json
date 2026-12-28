@@ -1,0 +1,124 @@
+{
+  "flat": {
+    "description": "Clean geometric style: no outline, minimal shadow, flat fills with one subtle gradient.",
+    "palette": {
+      "bg": "#F1F5F9",
+      "surface": "#FFFFFF",
+      "surface_2": "#E2E8F0",
+      "surface_3": "#CBD5E1",
+      "ink": "#1D2433",
+      "ink_soft": "#5A6474",
+      "accent": "#3B82F6",
+      "accent_2": "#F59E0B",
+      "warm": "#F97316",
+      "success": "#22C55E",
+      "danger": "#EF4444",
+      "outline": "#1D2433",
+      "shadow": "#0F172A",
+      "highlight": "#FFFFFF"
+    },
+    "tokens": {
+      "corner": 14,
+      "stroke": 0,
+      "shadow_blur": 10,
+      "shadow_dy": 4,
+      "shadow_opacity": 0.16,
+      "gradient": 0.10,
+      "glyph_stroke": 10
+    },
+    "themes": {
+      "night": {
+        "surface": "#253046",
+        "surface_2": "#1B2436",
+        "surface_3": "#111827",
+        "ink": "#F8FAFC",
+        "ink_soft": "#A9B4C6",
+        "shadow": "#000000",
+        "highlight": "#FFFFFF"
+      }
+    }
+  },
+  "soft_casual": {
+    "description": "Warm casual style: cream surfaces, soft shadows, rounded corners, gentle top light.",
+    "palette": {
+      "bg": "#F6EFE2",
+      "surface": "#FFF9EF",
+      "surface_2": "#F0E2CC",
+      "surface_3": "#DFC9AB",
+      "ink": "#4A3728",
+      "ink_soft": "#8A7461",
+      "accent": "#E9A23B",
+      "accent_2": "#7FB7A3",
+      "warm": "#D97757",
+      "success": "#6FA96B",
+      "danger": "#D96C6C",
+      "outline": "#4A3728",
+      "shadow": "#6B4A32",
+      "highlight": "#FFFFFF"
+    },
+    "tokens": {
+      "corner": 20,
+      "stroke": 0,
+      "shadow_blur": 12,
+      "shadow_dy": 7,
+      "shadow_opacity": 0.22,
+      "gradient": 0.16,
+      "glyph_stroke": 12
+    },
+    "themes": {
+      "mint": {
+        "surface": "#F2FBF6",
+        "surface_2": "#D8EEE2",
+        "accent": "#57A98C",
+        "accent_2": "#E9A23B",
+        "warm": "#5B8DEF"
+      },
+      "night": {
+        "surface": "#3B322B",
+        "surface_2": "#2C2520",
+        "surface_3": "#211B17",
+        "ink": "#F7EDE0",
+        "ink_soft": "#C4B2A1",
+        "shadow": "#120C08",
+        "highlight": "#FFF6E8"
+      }
+    }
+  },
+  "outlined": {
+    "description": "Cartoon style: saturated fills, thick dark outline, hard offset shadow.",
+    "palette": {
+      "bg": "#FFFFFF",
+      "surface": "#FFE066",
+      "surface_2": "#FFD23F",
+      "surface_3": "#F5B800",
+      "ink": "#232323",
+      "ink_soft": "#555555",
+      "accent": "#FF6B6B",
+      "accent_2": "#4ECDC4",
+      "warm": "#FFA94D",
+      "success": "#51CF66",
+      "danger": "#FF6B6B",
+      "outline": "#232323",
+      "shadow": "#000000",
+      "highlight": "#FFFFFF"
+    },
+    "tokens": {
+      "corner": 16,
+      "stroke": 5,
+      "shadow_blur": 0,
+      "shadow_dy": 6,
+      "shadow_opacity": 0.35,
+      "gradient": 0.08,
+      "glyph_stroke": 11
+    },
+    "themes": {
+      "candy": {
+        "surface": "#FFD1E8",
+        "surface_2": "#FFB3D9",
+        "surface_3": "#F58BBE",
+        "accent": "#7C5CFF",
+        "accent_2": "#4ECDC4"
+      }
+    }
+  }
+}

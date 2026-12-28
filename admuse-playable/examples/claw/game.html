@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f65d50">
+<title>Mushroom Catch! • Mushroom plush collection</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;display:grid;place-items:center;height:100vh;height:100dvh;overflow:hidden;
+  background:radial-gradient(circle,#fff6ce 1.5px,transparent 2px) 0 0/24px 24px,linear-gradient(#a3e4db,#ffe2b8)}
+main{position:relative;box-shadow:0 14px 50px #6d343349;border-radius:8% / 5%}
+canvas{display:block;width:100%;height:100%;cursor:grab}
+canvas:active{cursor:grabbing}
+button{position:absolute;padding:0;background:none;cursor:pointer;border:none;border-radius:100%}
+button:focus-visible{outline:3px solid #343179;outline-offset:1px}
+button:disabled{cursor:default}
+#sound{right:1%;top:1%;width:12%;aspect-ratio:1}
+#left,#right{width:19%;aspect-ratio:1;bottom:0;transform:translateY(-25%)}
+#left{left:5%}#right{right:5%}
+#grab{width:48%;left:26%;bottom:0;aspect-ratio:2.6;transform:translateY(-26%);border-radius:99px}
+main[data-phase="won"] #grab{width:64%;left:18%;aspect-ratio:3.45}
+output{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+</style>
+<main aria-label="Mushroom Catch" data-phase="aim">
+  <canvas aria-label="Drag the claw or use left and right to aim, then press Grab."></canvas>
+  <button id="sound" aria-label="Sound" aria-pressed="true"></button>
+  <button id="left" aria-label="Move left"></button>
+  <button id="right" aria-label="Move right"></button>
+  <button id="grab" aria-label="Grab"></button>
+  <output aria-live="polite"></output>
+</main>
+<div hidden>
+  <img id="blue" alt="Blue mushroom plush" src="{{blue}}">
+  <img id="pink" alt="Pink mushroom plush" src="{{pink}}">
+  <img id="yellow" alt="Yellow mushroom plush" src="{{yellow}}">
+  <img id="series" alt="The seven mushroom plush toys together in a mossy meadow" src="{{series}}">
+</div>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const main = $('main'), canvas = $('canvas'), c = canvas.getContext('2d');
+const left = $('#left'), right = $('#right'), grab = $('#grab'), sound = $('#sound');
+const colors = ['blue','pink','yellow'], slots = [78,180,282];
+const ink = '#632e38', white = '#fffdf2', teal = '#154d58', gold = '#ffdc59';
+const clamp = (x,a=0,b=1) => Math.min(b,Math.max(x,a));
+const ease = t => .5-.5*Math.cos(Math.PI*clamp(t));
+const mix = (a,b,t) => a+(b-a)*t;
+const tau = Math.PI*2;
+let H, floor, home, t=0, last=0, since=0, phase='aim', selected=-1;
+let x=180, goal=180, drag=null, moved=false, missed=false, swing=0;
+
+function resize() {
+  const w = Math.min(innerWidth, innerHeight*360/514);
+  H = Math.min(700,innerHeight*360/w);
+  main.style.width = w+'px';
+  main.style.height = w*H/360+'px';
+  const scale = clamp(devicePixelRatio*w/360,1,3);
+  canvas.width = Math.round(360*scale);
+  canvas.height = Math.round(H*scale);
+  c.setTransform(canvas.width/360,0,0,canvas.height/H,0,0);
+  c.lineJoin='round'; c.lineCap='round';
+  floor=H-148;
+  home=149+(H-514)*.22;
+}
+resize();
+addEventListener('resize',resize);
+
+// A short music-box scale and a springy motor glide, synthesized locally.
+let audio, enabled=true;
+function unlock() {
+  if (!enabled || !window.AudioContext) return;
+  audio ||= new AudioContext();
+  if (audio.state==='suspended') audio.resume();
+}
+function chime(hz, delay=0, length=.18, end=hz) {
+  if (!enabled || !audio) return;
+  const osc=audio.createOscillator(), gain=audio.createGain(), at=audio.currentTime+delay;
+  osc.type='triangle';
+  osc.frequency.setValueAtTime(hz,at);
+  osc.frequency.exponentialRampToValueAtTime(end,at+length);
+  gain.gain.setValueAtTime(0,at);
+  gain.gain.linearRampToValueAtTime(.085,at+.012);
+  gain.gain.exponentialRampToValueAtTime(.0001,at+length);
+  osc.connect(gain).connect(audio.destination);
+  osc.start(at); osc.stop(at+length);
+}
+sound.onclick=()=>{
+  enabled=!enabled;
+  sound.setAttribute('aria-pressed',enabled);
+  if (!enabled) audio?.suspend();
+  else { unlock(); chime(880); }
+};
+const nearest = pos => slots.findIndex(s=>Math.abs(pos-s)<=36);
+function aim(pos) {
+  if (phase!=='aim') return;
+  const old=nearest(goal);
+  goal=clamp(pos,74,286);
+  moved=true; missed=false;
+  const i=nearest(goal);
+  if (i!==old && i>=0) chime([523,659,784][i]);
+  main.dataset.target=colors[i] || 'gap';
+}
+function step(dir) {
+  unlock();
+  const choices=dir>0 ? slots : [...slots].reverse();
+  aim(choices.find(s=>(s-goal)*dir>10) ?? choices.at(-1));
+}
+left.onclick=()=>step(-1);
+right.onclick=()=>step(1);
+function enter(next) {
+  phase=next; since=t;
+  main.dataset.phase=phase;
+  left.hidden=right.hidden=phase==='won';
+  left.disabled=right.disabled=phase!=='aim';
+  grab.disabled=!['aim','won'].includes(phase);
+  grab.setAttribute('aria-label',phase==='won'?'Play again':'Grab');
+  $('output').textContent=phase==='won' ? `Caught the ${colors[selected]} mushroom!` :
+      missed ? 'Missed. Try aiming at a mushroom.' : phase==='aim' ? 'Drag to aim, then tap Grab.' : 'Grabbing…';
+}
+function action() {
+  unlock();
+  if (phase==='won') {
+    x=goal=180; moved=missed=false; swing=0; selected=-1;
+    main.dataset.target='pink';
+    enter('aim'); chime(660);
+  } else if (phase==='aim') {
+    drag=null; missed=false;
+    selected=nearest(goal);
+    if (selected>=0) goal=slots[selected];
+    enter('drop'); chime(550,0,.52,145);
+  }
+}
+grab.onclick=action;
+main.dataset.target='pink';
+const localX=e=>(e.clientX-canvas.getBoundingClientRect().left)*360/canvas.clientWidth;
+canvas.onpointerdown=e=>{
+  if (phase!=='aim' || !e.isPrimary || e.button!==0) return;
+  unlock();
+  canvas.setPointerCapture(e.pointerId);
+  const p=localX(e);
+  drag={id:e.pointerId, offset:Math.abs(p-x)<30 ? x-p : 0};
+  aim(p+drag.offset);
+};
+canvas.onpointermove=e=>{
+  if (drag?.id===e.pointerId) aim(localX(e)+drag.offset);
+};
+canvas.onlostpointercapture=e=>{ if (drag?.id===e.pointerId) drag=null; };
+addEventListener('keydown',e=>{
+  if (e.altKey||e.metaKey||e.ctrlKey) return;
+  if (e.key==='ArrowLeft'||e.key==='ArrowRight') step(e.key==='ArrowLeft'?-1:1);
+  else if (e.code==='Space'||e.key==='Enter') {
+    if (e.target instanceof HTMLButtonElement && e.key==='Enter') return;
+    e.preventDefault();
+    if (!e.repeat) action();
+  }
+});
+
+function paint(fill,stroke,width=1) {
+  if (fill) {c.fillStyle=fill;c.fill();}
+  if (stroke) {c.lineWidth=width;c.strokeStyle=stroke;c.stroke();}
+}
+function box(x,y,w,h,r,...args) {c.beginPath();c.roundRect(x,y,w,h,r);paint(...args);}
+function oval(x,y,w,h,...args) {c.beginPath();c.ellipse(x,y,w,h,0,0,tau);paint(...args);}
+function path(d,...args) {
+  const shape=new Path2D(d);
+  const [fill,stroke,width]=args;
+  if (fill) {c.fillStyle=fill;c.fill(shape);}
+  if (stroke) {c.lineWidth=width;c.strokeStyle=stroke;c.stroke(shape);}
+}
+function at(x,y,angle,draw,scale=1) {
+  c.save();c.translate(x,y);c.rotate(angle);c.scale(scale,scale);draw();c.restore();
+}
+function grad(y,h,...palette) {
+  const g=c.createLinearGradient(0,y,0,y+h);
+  palette.forEach((color,i)=>g.addColorStop(i/(palette.length-1),color));
+  return g;
+}
+function label(text,x,y,size,color,stroke=ink,width=0,max=320) {
+  c.font=`900 ${size}px "Arial Rounded MT Bold","Trebuchet MS",Arial,"DejaVu Sans",sans-serif`;
+  c.textAlign='center';c.textBaseline='middle';
+  if(width) {c.strokeStyle=stroke;c.lineWidth=width;c.strokeText(text,x,y,max);}
+  c.fillStyle=color;c.fillText(text,x,y,max);
+}
+function star(x,y,r,fill,angle=0) {
+  at(x,y,angle,()=>path('M0 -1 Q.15 -.15 .78 0 Q.15 .15 0 1 Q-.15 .15 -.78 0 Q-.15 -.15 0 -1',fill),r);
+}
+function heart(x,y,r,fill) {
+  at(x,y,0,()=>path('M0 1 C-2.1 -.5 -.55 -1.5 0 -.64 C.55 -1.5 2.1 -.5 0 1',fill),r);
+}
+function flower(x,y,r,angle=0) {
+  at(x,y,angle,()=>{
+    for(let i=0;i<5;i++){c.rotate(tau/5);oval(0,-.55,.42,.55,white);}
+    oval(0,0,.44,.44,'#ffb619');
+  },r);
+}
+function mascot() {
+  oval(0,9,14,12,'#ffecc5',ink,3);
+  path('M-23 1 C-24 -7 -13 -22 0 -22 C13 -22 24 -7 23 1 Q23 9 0 6 Q-22 9 -23 1Z','#ff5044',ink,3);
+  oval(0,-10,6,6,white);oval(-15,-3,3.4,4,white);oval(15,-3,3.4,4,white);
+  for(const k of [-1,1]) {oval(k*5,11,1.5,2,ink);oval(k*9,14,2.3,1.6,'#ff9891');}
+  path('M-2 14 Q0 17 2 14',null,ink,1.3);
+}
+function header() {
+  box(2,3,356,H-5,26,grad(0,110,'#ff9f6d','#ff5548','#de3444'),ink,4);
+  box(7,9,346,H-24,22,null,'#ffbc83',2);
+  for(let k=0;k<10;k++) {
+    const a=(k/9)*Math.PI;
+    oval(26+k*34,23-9*Math.sin(a),3,3,Math.sin(t*5+k)>0?'#fffd97':'#ffad60');
+  }
+  at(55,48,-.3,mascot,1.1);
+  star(26,65,8,gold);star(82,31,7,white);
+  at(180,46,-.045,()=>{
+    for (const [text,y,size,fill,max] of [['Mushroom',-13,32,white,187],['CATCH!',20,42,gold,165]]) {
+      label(text,0,y+3,size,'#a93332','#a93332',10,max);
+      label(text,0,y,size,fill,ink,9,max);
+      label(text,0,y,size,fill,fill,1.35,max);
+    }
+  });
+  at(283,57,.29,()=>flower(0,0,14));
+  star(300,38,8,gold);
+  at(334,27,0,()=>{
+    oval(0,1,16,16,'#bf3537',ink,1.6);
+    path('M-9 -3 L-5 -3 L0 -7 V7 L-5 3 H-9Z',white,white,1.5);
+    path(enabled?'M4 -4 Q8 0 4 4 M7 -7 Q14 0 7 7':'M4 -3 L10 3 M10 -3 L4 3',null,white,2);
+  });
+}
+function cloud(x,y,s) {
+  at(x,y,0,()=>{
+    box(-50,0,100,15,8,'#ffffffd9');
+    oval(-18,1,18,15,white);oval(4,-6,22,20,white);oval(26,1,14,12,white);
+  },s);
+}
+function meadow() {
+  box(0,85,360,H,0,grad(85,floor-110,'#4abbeb','#9ce7f6','#ffffcc'));
+  cloud(38+9*Math.sin(.6*t),home+19,1.22);
+  cloud(303-9*Math.sin(.5*t),home+38,.94);
+  cloud(116+8*Math.sin(.42*t),floor-158,.47);
+  at(0,floor,0,()=>{
+    for(const [cx,cy,r] of [[45,-62,105],[267,-34,120],[358,-82,102]]) {
+      oval(cx,cy,r,91,grad(cy-91,110,'#98dbaf','#4dbbb0'));
+    }
+    for (let i=0;i<16;i++) {
+      const y=-70-17*Math.sin(i*1.9);
+      oval(i*25,y,29,50,grad(y-50,90,'#bce971','#54ba78'));
+      oval(i*25-9,y-36,4,5,'#e4f89e');
+    }
+    oval(180,36,280,87,grad(-51,80,'#dcfa84','#b6e95b','#62bf69'));
+    for(let i=0;i<38;i++){
+      const fx=(i*103+21)%350,fy=(i*7%62)-38;
+      if(i%4===0) flower(fx,fy,4+i%3,.2*i);
+      else oval(fx,fy,2.7,1.4,i%2?'#faffad':'#81ca47');
+    }
+  });
+  for(let i=0;i<12;i++){
+    const u=(i*.37+t*.05)%1;
+    star(24+(i*137%314)+6*Math.sin(t+i),floor-88-u*(floor-home-63),3+2*Math.sin(t*2+i),white);
+  }
+}
+function rail() {
+  box(10,100,340,13,5,grad(100,13,'#7baab9',white,'#b8e0e4','#6696aa'),teal,2.4);
+  for(let i=0;i<2;i++){
+    const p=18+i*303;
+    box(p,93,21,27,5,'#488697',teal,2);
+    oval(p+10,106,4,4,'#dbf9fc',teal,2);
+  }
+}
+function claw(y,closed) {
+  at(x,106,0,()=>{
+    box(-5,0,10,y-106,5,'#bddae4',teal,2);
+    for(let i=9;i<y-110;i+=8) box(-7,i,14,5,2,'#74a3b9',teal,1.6);
+    box(-24,-9,48,21,8,grad(-9,22,'#faffeb','#5bdfd1','#11a3a8'),teal,2.6);
+    for (const k of [-1,1]) oval(k*15,1,3.5,3.5,'#ffffff',teal,2);
+    box(-9,8,18,11,3,gold,teal,2.2);
+  });
+  at(x,y,swing,()=>{
+    for (const side of [-1,1]) {
+      c.save(); c.scale(side,1);
+      at(11,3,.29*closed,()=>{
+        path('M-1 -6 Q17 -7 40 17 Q46 22 44 31 L36 50 Q33 54 30 50 L32 29 Q31 23 21 19 L-3 10Z',
+          grad(-6,55,white,'#beeaf0','#75b4c8','#edf7f4'),teal,3);
+        path('M4 -2 Q22 3 37 20',null,white,3);
+        oval(37,25,5,5,'#78abbd',teal,2);
+        oval(36,24,2,2,white);
+      });
+      c.restore();
+    }
+    box(-13,-24,26,14,5,'#fff0a6',teal,2.5);
+    box(-23,-16,46,35,13,grad(-16,35,'#f7fff3','#43e0ce','#05a5b7'),teal,3);
+    box(-16,-12,23,4,2,'#ffffffad');
+    oval(0,2,13,13,'#fff6d8',teal,2);
+    heart(0,2,9,'#ff5261');
+  });
+}
+function plush(i,cx,base,width,angle=0,stretch=1) {
+  const img=$('#'+colors[i]);
+  const h=width*img.naturalHeight/img.naturalWidth;
+  at(cx,base-h*.55,angle,()=>{
+    c.scale(1/stretch,stretch);
+    c.drawImage(img,-width/2,-h*.45,width,h);
+  });
+}
+function guide(i) {
+  const y=floor-121;
+  c.save();
+  c.setLineDash([5,8]);c.lineDashOffset=-t*29;
+  path(`M${x} ${home+32} V${y-14}`,null,i<0?'#ef5840':'#18747a',3);
+  c.restore();
+  at(x,y-6+3*Math.sin(t*5),0,()=>{
+    path('M-11 -6 L0 5 11 -6Z',i<0?'#ff6859':gold,ink,2.2);
+  });
+  if (!moved && !missed) {
+    for(const k of [-1,1]) at(180+k*(86+5*Math.sin(4*t)),home+22,0,()=>{
+      c.scale(k,1);
+      path('M-10 -4 H1 V-11 L14 0 1 11 V4 H-10Z',white,teal,2.5);
+    });
+    if (H>=580) {
+      const slide=Math.sin(t*2.8);
+      at(180+58*slide,(home+44+y-23)/2,-.22+.12*slide,()=>{
+        oval(0,-12,13,13,'#ffffff4d',white,1.6);
+        path('M-4 4 V-12 C-4 -18 4 -18 4 -12 V-2 Q8 -5 11 -1 Q16 -3 18 1 Q24 0 24 7 V14 Q23 21 18 26 H0 L-12 10 C-16 4 -10 0 -4 7Z',
+          white,teal,2.4);
+        path('M4 -2 V4 M11 -1 V5 M18 1 V7',null,teal,1.5);
+        box(-2,22,22,7,3,gold,teal,2);
+      });
+    }
+  }
+}
+function cabinetWindow() {
+  const h=H-210;
+  box(11,84,338,h+4,24,'#fff0bd',ink,3);
+  box(17,90,326,h-8,18,'#74cfd3',ink,3);
+  c.save(); c.clip();
+  if (phase==='won') reward();
+  else {
+    meadow(); rail();
+    const i=nearest(x), success=selected>=0;
+    const elapsed=t-since;
+    const down=phase==='drop'?ease((elapsed-.12)/.66):phase==='lift'?1-ease(elapsed/.88):0;
+    const closed=phase==='drop'?ease((elapsed-.76)/.29):phase==='lift'?1:0;
+    const gripHeight=123;
+    const y=mix(home,floor-gripHeight,down);
+    if (phase==='aim') guide(i);
+    for(let j=0;j<3;j++) {
+      const held=success && j===selected && phase==='lift';
+      const glow=phase==='aim' && j===i;
+      if (glow) {
+        oval(slots[j],floor+1,49,10,'#fff59d',white,2.4);
+        for(let k=0;k<4;k++){
+          star(slots[j]+(k%2?47:-47),floor-34-k*15,5+3*Math.sin(t*4+k),white);
+        }
+      }
+      oval(slots[j],floor,held?32:42,7,held?'#5074294d':'#45642660');
+      if(!held) plush(j,slots[j],floor-(glow?2+Math.sin(t*4)*2:0),94,
+                      phase==='aim' ? .025*Math.sin(2.4*t+j) : 0,1-.025*closed*(j===selected));
+    }
+    if (success && phase==='lift') {
+      const angle=.065*Math.sin(elapsed*11)*Math.sin(elapsed*Math.PI/1.18);
+      plush(selected,x-angle*48,y+gripHeight,94,angle,1-.03*Math.cos(elapsed*16));
+      for (let k=0;k<8;k++) {
+        const a=t*2+k*tau/8;
+        star(x+58*Math.cos(a),y+62+68*Math.sin(a),4+3*Math.sin(t*5+k),gold);
+      }
+    }
+    claw(y,closed);
+    for(const k of [-1,1]){
+      const edge=180+154*k;
+      path(`M${edge} 136 V${home+24}`,null,'#ffffff66',4);
+      flower(180+k*145,floor+10,9,.35*k);
+    }
+    box(15,89,330,22,0,grad(89,22,'#203b603f','#ffffff00'));
+  }
+  c.restore();
+}
+function reward() {
+  const age=t-since, size=clamp((H-329)*.52,96,181), cy=134+size*.62;
+  box(0,82,360,H,0,grad(90,H-200,'#ffd051','#fff5b1','#fda956'));
+  at(180,cy,t*.19,()=>{
+    for(let i=0;i<16;i++){c.rotate(tau/16);path('M0 0 L-32 320 H32Z','#fffce35c');}
+  });
+  const photoW=Math.min(298,(H-163-(cy+size*.60))*1.775);
+  const photoH=photoW/1.775, top=H-147-photoH;
+  at(180,top+photoH/2+60*(1-ease(age/.48)),-.025,()=>{
+    box(-photoW/2-5,-photoH/2-2,photoW+10,photoH+10,12,'#a35d36');
+    box(-photoW/2-5,-photoH/2-5,photoW+10,photoH+10,12,white,ink,2);
+    box(-photoW/2,-photoH/2,photoW,photoH,8,white);
+    c.clip(); c.drawImage($('#series'),-photoW/2,-photoH/2,photoW,photoH);
+  });
+  oval(180,cy+size*.58,size*.41,6,'#e1854540');
+  plush(selected,180,cy+size*.58+2*Math.sin(t*4),size*(1-.14*Math.cos(age*10)*Math.exp(-age*7)),.04*Math.sin(t*3));
+  for(let i=0;i<44;i++) {
+    const px=25+i*89%302+10*Math.sin(i+t*2), py=94+(i*37+age*(43+i%5*14))%(H-219);
+    if(Math.abs(px-180)<size*.5 || py>top) continue;
+    at(px,py,t*3+i,()=>{
+      const fill=['#ff5159','#08aea6','#cc72dd',white][i%4];
+      if(i%3===0) star(0,0,7,white);
+      else box(-2,-4,4,8,1,fill);
+    });
+  }
+  label('Got the '+colors[selected]+' one!',180,114,23,white,ink,6,288);
+}
+function controls() {
+  const won=phase==='won', y=H-55;
+  box(5,H-118,350,113,22,'#d44336',ink,3);
+  box(5,H-120,350,108,21,grad(H-120,108,'#fff8be','#ffdc71','#ffac47'),ink,3);
+  box(11,H-114,338,95,17,null,'#fff4b1',2);
+  for (const k of [-1,1]) {
+    for(const cy of [H-103,H-27]) {
+      const cx=180+k*157;
+      oval(cx,cy,4,4,'#f0a951','#ab6331',1);
+      path(`M${cx-2} ${cy+2} l4 -4`,null,'#ab6331',1.3);
+    }
+    if (!won) at(180+k*128,y,0,()=>{
+      const pressed=(k===1?right:left).matches(':active');
+      oval(0,6,29,29,'#a65d30',ink,3);
+      oval(0,3,29,29,'#00758b',ink,2.5);
+      c.translate(0,pressed?4:-2);
+      oval(0,0,29,27,grad(-26,48,'#94fff0','#2adacc','#0cb1c6'),ink,2.7);
+      oval(0,-1,24,22,null,'#afffee',1.7);
+      c.scale(k,1);
+      path('M-10 -6 H-3 V-13 L13 0 -3 13 V6 H-10Z',white,teal,2.6);
+    });
+  }
+  const hint=won?'Mushroom plush collection':phase==='lift'?(selected<0?'Just missed!':'Up we go!'):
+    phase==='drop'?'Closing in…':missed?'Aim at a cap and try again!':
+    !moved?'Drag to aim, then tap GRAB!':nearest(goal)<0?'Line up with a mushroom!':
+    `Tap GRAB for ${colors[nearest(goal)]}!`;
+  label(hint,180,H-100,16,ink,ink,.35,275);
+  const w=won?228:165, press=phase==='drop'||grab.matches(':active');
+  at(180,y,0,()=>{
+    box(-w/2,-23,w,60,32,'#b46537',ink,3);
+    box(-w/2,-27,w,60,32,'#c02337',ink,3);
+    c.translate(0,press?5:0);
+    box(-w/2,-30,w,56,28,grad(-30,56,'#ff9b77','#ff514b','#f42c4a'),ink,3);
+    box(-w/2+5,-26,w-10,47,24,null,'#ffaf82',1.8);
+    box(-w/2+18,-24,32,4,2,'#fff6d8b0');
+    label(won?'Play again':'GRAB!',0,0,won?28:30,white,'#a52932',4,w-27);
+    if (!press) for(const k of [-1,1]) star(k*(w/2-16),-1,5+2*Math.sin(5*t),gold);
+  });
+}
+function frame(now) {
+  const dt=clamp((now-last)/1000,0,.06);
+  t+=dt; last=now;
+  const delta=(goal-x)*(1-Math.exp(-dt*(drag?34:21)));
+  x+=delta;
+  swing=clamp(swing*Math.exp(-dt*12)+delta*.004,-.18,.18);
+  if (phase==='drop' && t-since>=1.05) {
+    enter('lift');
+    chime(selected<0?240:680,0,.32,selected<0?110:1020);
+  } else if (phase==='lift' && t-since>=1.22) {
+    if (selected<0) {missed=true; enter('aim');}
+    else {
+      enter('won');
+      [523,659,784,1047,1318].forEach((hz,i)=>chime(hz,i*.085,.46));
+    }
+  }
+  c.clearRect(0,0,360,H);
+  header(); cabinetWindow(); controls();
+  requestAnimationFrame(frame);
+}
+Promise.all([...document.images].map(img=>img.decode())).then(()=>requestAnimationFrame(frame));
+})();
+</script>
+</html>

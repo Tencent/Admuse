@@ -1,0 +1,80 @@
+name: AdMuse Image Playable CI
+
+on:
+  push:
+    branches: ["main", "master"]
+    paths:
+      - "admuse-image/**"
+      - "admuse-playable/**"
+      - "studio/image-playable/**"
+      - ".github/workflows/admuse-image-playable-ci.yml"
+  pull_request:
+    branches: ["main", "master"]
+    paths:
+      - "admuse-image/**"
+      - "admuse-playable/**"
+      - "studio/image-playable/**"
+      - ".github/workflows/admuse-image-playable-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  lint-test-hygiene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: |
+            studio/image-playable/requirements.txt
+            studio/image-playable/requirements-dev.txt
+            admuse-image/requirements.txt
+            admuse-playable/requirements.txt
+            admuse-image/stepo/pyproject.toml
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r studio/image-playable/requirements-dev.txt
+          pip install -r admuse-image/requirements.txt
+          pip install -r admuse-playable/requirements.txt
+          pip install -e ./admuse-image/stepo
+
+      - name: Run Ruff lint
+        run: |
+          ruff check \
+            studio/image-playable/server/ \
+            studio/image-playable/scripts/ \
+            studio/image-playable/tests/ \
+            studio/image-playable/.codebuddy/skills/interactive-creative-ad/ \
+            admuse-image/ \
+            admuse-playable/
+
+      - name: Run Studio pytest
+        working-directory: studio/image-playable
+        run: pytest tests/
+
+      - name: Run admuse-image skill bundle pytest
+        run: pytest admuse-image/tests/
+
+      - name: Run admuse-playable skill bundle pytest
+        run: pytest admuse-playable/tests/
+
+      - name: Test StePO and run the offline example
+        working-directory: admuse-image/stepo
+        env:
+          APO_LLM_BACKEND: mock
+        run: |
+          python -m pytest -q tests/
+          cd examples/01_quickstart_mock
+          bash scripts/run_quickstart.sh
+
+      - name: Run OSS hygiene & secret scan
+        run: python3 studio/image-playable/scripts/check_oss_hygiene.py

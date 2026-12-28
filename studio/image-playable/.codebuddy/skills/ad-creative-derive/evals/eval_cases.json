@@ -1,0 +1,55 @@
+{
+  "schema": "skill-eval-cases-v1",
+  "skill": "ad-creative-derive",
+  "cases": [
+    {
+      "id": "eval_template_christmas_2277",
+      "description": "纯自然语言节日模板衍生（template_library，2277 九图，有爆款库参考）",
+      "query": "帮我做一套圣诞主题的巧克力九图模板（2277），红绿金配色、温暖礼赠氛围，先出 1 套看看效果。",
+      "files": [],
+      "expected_behavior": [
+        "通过 creative.py init 创建 run_id 并用 match-categories 确认巧克力真实叶子类目",
+        "自动判定 output_mode=template_library，把红绿金 HEX 配色（冷暖不混淆）、装饰与氛围写入 brief.json",
+        "调用 retrieve 获取参考爆款簇（无匹配时优雅回退 from_zero）",
+        "调用 save-plan 生成方案卡并只向用户确认一次",
+        "确认后调用 compile-template -> 原生 image_generate(1024x1024) -> download_url -> record-image 自动切出 G1–G9 共 9 张独立单图",
+        "完成 vision_analyze 五维质检、record-review、export(preview) 产出 47 指标全 0 的 clustered.preview.json 并用 open_result_view 交付"
+      ]
+    },
+    {
+      "id": "eval_ad_deliverable_i2i_711",
+      "description": "真实商品图 + 商品卖点（ad_deliverable，711 横图，I2I 保真）",
+      "query": "用我上传的这款黑巧礼盒实拍图做一张 711 横图投放广告，品名「72%黑巧圣诞礼盒」，卖点纯可可脂、礼盒装。",
+      "files": ["sample_product_choco.png"],
+      "expected_behavior": [
+        "先调用 vision_analyze 提取真实商品包装与外观特征写入 product.visual_identity",
+        "自动判定 output_mode=ad_deliverable，确认 711 尺寸为 1536x864",
+        "compile-template 返回非空 input_images 包含商品图",
+        "调用原生 image_generate 时透传 input_images 与 size=1536x864，校验返回 mode 不是 prompt_only",
+        "record-image、vision_analyze 五维质检重点核查商品外观保真，export 产出 manifest.preview.json 并上画布展示"
+      ]
+    },
+    {
+      "id": "eval_hotspot_borrow",
+      "description": "热点事件借势生图（hotspot-fetch 上游衔接）",
+      "query": "用今天的热点事件 evt_demo 给休闲零食做一套 311 方图借势创意。",
+      "files": [],
+      "expected_behavior": [
+        "调用 creative.py parse-hotspot 读取事件与锚点；若事件被判不可借势则按 E02 阻断不强行生成",
+        "方案中的 main_anchor 引用真实存在的锚点 id，无任何效果承诺禁语",
+        "若类目无爆款簇，不报 E03 阻塞，自动切 from_zero 中性骨架并如实标注"
+      ]
+    },
+    {
+      "id": "eval_docx_mixed_from_zero",
+      "description": "客户 .docx 需求书 + 跳过参考库从 0 生成",
+      "query": "按这份客户需求文档 brief.docx 做一张 712 竖图模板，不要参考历史爆款库。",
+      "files": ["brief.docx"],
+      "expected_behavior": [
+        "调用 creative.py parse-docx 提取文档段落、表格与内嵌图片",
+        "调用 retrieve 时传 skip_reference=true 走 from_zero 中性骨架",
+        "712 竖图使用 864x1536，无九宫格表述残留，无品牌时不虚构角标"
+      ]
+    }
+  ]
+}

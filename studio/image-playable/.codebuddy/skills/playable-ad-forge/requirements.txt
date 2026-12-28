@@ -1,0 +1,10 @@
+# playable-ad-forge: Python packages only.
+# The host provides the interpreter (3.12+), a Chromium build for Playwright, and ffprobe.
+# Model calls go through the host's MCP tools, so no Scenario SDK or HTTP client is listed here.
+pillow>=13,<14
+numpy>=2.5,<3
+scipy>=1.18,<2
+fonttools>=4.60,<5
+brotli>=1.1,<2
+playwright>=1.64,<2
+imageio-ffmpeg>=0.8,<1
