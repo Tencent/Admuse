@@ -49,5 +49,5 @@ npx skills add ./admuse-playable --skill admuse-playable
 ## 工作台和资料
 
 - [Video Studio](studio/video/README.md) · [Image & Playable Studio](studio/image-playable/README_CN.md)
-- [视频素材库](ASSETS.md) · [StePO 提示词优化](admuse-image/stepo/README.md) · [Hugging Face Space](https://huggingface.co/spaces/ZhangxinruBIT/AdMuse-Image)
+- [视频素材库](ASSETS.md) · [StePO 提示词优化](admuse-image/stepo/README.md)
 - [贡献指南](CONTRIBUTING.md) · [License](LICENSE) · [Video notices](admuse-video/NOTICE) · [Image notices](admuse-image/NOTICE) · [StePO MIT](admuse-image/stepo/LICENSE)

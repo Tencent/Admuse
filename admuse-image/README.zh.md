@@ -4,7 +4,7 @@
 
 <p align="center">一件商品，九张图，一个故事。</p>
 
-<p align="center"><a href="#快速开始">快速开始</a> · <a href="#案例画廊">12 组案例</a> · <a href="#技能对比">5 组对比</a> · <a href="#stepo">StePO</a> · <a href="#模型卡片">模型卡片</a> · <a href="https://huggingface.co/spaces/ZhangxinruBIT/AdMuse-Image">Hugging Face</a></p>
+<p align="center"><a href="#快速开始">快速开始</a> · <a href="#案例画廊">12 组案例</a> · <a href="#技能对比">5 组对比</a> · <a href="#stepo">StePO</a></p>
 
 <p align="center">
   <a href="../assets/image/admuse-image.png"><img src="../assets/image/previews/admuse-image.webp" width="853" alt="Cat food and a penguin charm shown in two nine-panel ads"></a>
@@ -177,17 +177,5 @@ APO_LLM_BACKEND=mock bash scripts/run_quickstart.sh
 ```
 
 重跑示例会重置该示例的运行状态。[架构说明](stepo/docs/ARCHITECTURE.md) · [配置指南](stepo/docs/CONFIGURATION.md) · [MIT 许可证](stepo/LICENSE)
-
-## 模型卡片
-
-研究流程里，规划器为每一格安排内容和参考图。渲染器生成画面后，质检模型逐格核对商品细节。排序模型根据预估的点击吸引力对通过质检的整组方案排序，为挑选更能吸引用户的广告提供依据。实际点击率增幅仍需线上实验验证。
-
-| 模型 | 示例输出 |
-| --- | --- |
-| Plan | 九条画面指令及各自的参考图 |
-| Critic | 整组是否通过、问题格号和依据 |
-| Reward | 同一需求下多组候选的相对排序 |
-
-[在 Hugging Face 查看三张双语模型卡片](https://huggingface.co/spaces/ZhangxinruBIT/AdMuse-Image)。交互演示使用虚构音箱和示例分数。仓库包含技能与本地工作台，不含模型权重或训练数据。
 
 [素材说明](../assets/image/README.md) · [许可证](LICENSE) · [版权声明](NOTICE)

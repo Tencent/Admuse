@@ -49,5 +49,5 @@ npx skills add ./admuse-playable --skill admuse-playable
 ## Workspaces and resources
 
 - [Video Studio](studio/video/README.md) · [Image & Playable Studio](studio/image-playable/README.md)
-- [Video asset library](ASSETS.md) · [StePO prompt optimization](admuse-image/stepo/README.md) · [Hugging Face Space](https://huggingface.co/spaces/ZhangxinruBIT/AdMuse-Image)
+- [Video asset library](ASSETS.md) · [StePO prompt optimization](admuse-image/stepo/README.md)
 - [Contributing](CONTRIBUTING.md) · [License](LICENSE) · [Video notices](admuse-video/NOTICE) · [Image notices](admuse-image/NOTICE) · [StePO MIT](admuse-image/stepo/LICENSE)

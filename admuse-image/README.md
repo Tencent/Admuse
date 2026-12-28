@@ -5,7 +5,7 @@
 <p align="center">One product. Nine images. One story.</p>
 
 <p align="center">
-  <strong><a href="#quickstart">Quickstart</a> · <a href="#demo-gallery">12 ad sets</a> · <a href="#skill-comparisons">5 comparisons</a> · <a href="#stepo">StePO</a> · <a href="#model-cards">Model cards</a> · <a href="https://huggingface.co/spaces/ZhangxinruBIT/AdMuse-Image">Hugging Face</a></strong>
+  <strong><a href="#quickstart">Quickstart</a> · <a href="#demo-gallery">12 ad sets</a> · <a href="#skill-comparisons">5 comparisons</a> · <a href="#stepo">StePO</a></strong>
 </p>
 
 <p align="center">
@@ -186,17 +186,5 @@ APO_LLM_BACKEND=mock bash scripts/run_quickstart.sh
 ```
 
 The example resets its own run state each time. See the [architecture](stepo/docs/ARCHITECTURE.md), [configuration guide](stepo/docs/CONFIGURATION.md) and [MIT license](stepo/LICENSE).
-
-## Model cards
-
-In the research workflow, **Plan** assigns a purpose, a reference and a drawing instruction to each panel. A renderer creates the images. **Critic** compares each panel with the product photos. **Reward** ranks the approved sets by predicted click appeal, guiding the agent toward more engaging ads. A preference score alone cannot establish a live click-through rate lift.
-
-| Model | What to look for | Example output |
-| --- | --- | --- |
-| **Plan** | Which photo supports each shot? | Nine instructions linked to reference photos |
-| **Critic** | Does the product match its references? | An overall verdict, panel numbers and evidence |
-| **Reward** | Which approved layout is more likely to attract a click? | A relative ranking for comparable ads |
-
-[Explore all three bilingual model cards on Hugging Face](https://huggingface.co/spaces/ZhangxinruBIT/AdMuse-Image). The walkthrough uses a fictional speaker and illustrative scores. This checkout contains the agent skills and local studio. Model weights and training data are excluded.
 
 [Image asset notes](../assets/image/README.md) · [License](LICENSE) · [Notice](NOTICE)
