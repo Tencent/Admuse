@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>MOSS — 15s product ad</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: #f3f5ed;
+        width: 100%;
+        height: 100%;
+        font-family: Arial, sans-serif;
+      }
+      #frame {
+        position: relative;
+        width: 720px;
+        height: 1280px;
+        overflow: hidden;
+        background: #f3f5ed;
+        color: #1b3025;
+      }
+      #card {
+        position: absolute;
+        overflow: hidden;
+        border-radius: 32px;
+        background: white;
+        box-shadow: 0 18px 60px #1e33271c;
+      }
+      #product {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transform-origin: center;
+      }
+      #headline,
+      #sub,
+      #kicker,
+      #button,
+      #foot {
+        position: absolute;
+        left: 52px;
+        right: 52px;
+        margin: 0;
+      }
+      #kicker {
+        top: 54px;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 5px;
+      }
+      #headline {
+        font-size: 78px;
+        line-height: 0.99;
+        letter-spacing: -3px;
+        font-weight: 750;
+      }
+      #sub {
+        font-size: 27px;
+        line-height: 1.3;
+        color: #566b5b;
+      }
+      #button {
+        left: 52px;
+        right: auto;
+        padding: 21px 32px;
+        background: #1b3025;
+        border-radius: 40px;
+        color: white;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+      }
+      #foot {
+        top: 1200px;
+        display: flex;
+        justify-content: space-between;
+        letter-spacing: 2px;
+        font-size: 17px;
+        font-weight: 700;
+        color: #71816e;
+      }
+      #bar {
+        position: absolute;
+        top: 1246px;
+        left: 52px;
+        height: 5px;
+        background: #7e9874;
+        border-radius: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="frame">
+      <p id="kicker">MOSS · EVERYDAY</p>
+      <div id="card">
+        <img
+          id="product"
+          src="product.svg"
+          alt="Illustrated sage-green bottle on a white backdrop"
+        />
+      </div>
+      <h1 id="headline"></h1>
+      <p id="sub"></p>
+      <p id="button">Explore the bottle →</p>
+      <div id="foot">
+        <span>THE EVERYDAY SERIES</span><span id="number">01 / 03</span>
+      </div>
+      <div id="bar"></div>
+    </main>
+    <script>
+      window.DEMO = { width: 720, height: 1280, fps: 30, duration: 15 };
+      window.__ready = false;
+      const byId = (id) => document.getElementById(id);
+      const clamp = (x) => Math.max(0, Math.min(1, x));
+      const ease = (x) => 1 - (1 - clamp(x)) ** 3;
+      const shots = [
+        {
+          start: 0,
+          end: 4,
+          headline: "A little more\nready.",
+          sub: "Meet the MOSS everyday bottle.",
+          box: [52, 342, 616, 760],
+          head: 122,
+          desc: 287,
+          zoom: [0.9, 1.02],
+          shift: [0, 0],
+        },
+        {
+          start: 4,
+          end: 10,
+          headline: "Make it\nyours.",
+          sub: "Soft sage. Carry loop. Clean lines.",
+          box: [52, 330, 616, 770],
+          head: 120,
+          desc: 285,
+          zoom: [1.5, 1.7],
+          shift: [128, 170],
+        },
+        {
+          start: 10,
+          end: 15,
+          headline: "Take it\nalong.",
+          sub: "A simple companion for your day.",
+          box: [52, 345, 616, 690],
+          head: 120,
+          desc: 285,
+          zoom: [0.92, 1.02],
+          shift: [0, 0],
+        },
+      ];
+      window.renderAt = async (t) => {
+        const index = t < 4 ? 0 : t < 10 ? 1 : 2,
+          s = shots[index],
+          u = clamp((t - s.start) / (s.end - s.start)),
+          intro = 0.72 + 0.28 * ease((t - s.start) / 0.45),
+          card = byId("card"),
+          head = byId("headline"),
+          sub = byId("sub"),
+          button = byId("button");
+        const [x, y, w, h] = s.box;
+        Object.assign(card.style, {
+          left: x + "px",
+          top: y + "px",
+          width: w + "px",
+          height: h + "px",
+        });
+        byId("product").style.transform =
+          `translateY(${s.shift[0] + (s.shift[1] - s.shift[0]) * u}px) scale(${s.zoom[0] + (s.zoom[1] - s.zoom[0]) * u})`;
+        head.textContent = s.headline;
+        head.style.whiteSpace = "pre-line";
+        head.style.top = s.head + "px";
+        sub.textContent = s.sub;
+        sub.style.top = s.desc + "px";
+        for (const el of [head, sub]) {
+          el.style.transform = `translateY(${(1 - intro) * 18}px)`;
+          el.style.opacity = String(intro);
+        }
+        button.hidden = index !== 2;
+        button.style.top = "1080px";
+        button.style.opacity = String(ease((t - 10.5) / 0.65));
+        byId("number").textContent = `0${index + 1} / 03`;
+        byId("bar").style.width = 616 * clamp(t / 15) + "px";
+      };
+      (async () => {
+        await byId("product").decode();
+        await document.fonts.ready;
+        await renderAt(0);
+        window.__ready = true;
+      })().catch((e) => {
+        window.__error = String(e);
+      });
+    </script>
+  </body>
+</html>
