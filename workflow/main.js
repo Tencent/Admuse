@@ -1814,6 +1814,11 @@ function placeElemAnchors() {
   root.updateMatrixWorld(true);
   const shown = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
   for (const st of STEPS) {
+    // 图片质检门与后方的塔共用 check 工位，连线只指向门顶的指示灯。
+    if (image && st.id === 'check') {
+      CARDS.check.elem.copy(G1.top);
+      continue;
+    }
     const at0 = at(U[st.id]).p, b = new THREE.Box3(), bb = new THREE.Box3();
     for (const m of all) {
       if (partOf(m) !== st.id || m.userData.noFrame || !shown(m)) continue;
