@@ -1,195 +1,53 @@
 <p align="center">
-  <a href="https://tencent.github.io/Admuse/"><img src="assets/readme/admuse.svg" width="270" alt="AdMuse"></a>
+  <a href="https://tencent.github.io/Admuse/"><img src="assets/readme/admuse.svg" width="288" alt="AdMuse"></a>
 </p>
 
-<h3 align="center">Turn a product image into a high-performing ad with WorkBuddy, Claude Code or Codex.</h3>
+<p align="center"><strong>Overview</strong> &nbsp; · &nbsp; <a href="admuse-video/README.md">Video</a> &nbsp; · &nbsp; <a href="admuse-image/README.md">Image</a> &nbsp; · &nbsp; <a href="admuse-playable/README.md">Playable</a> &nbsp; · &nbsp; <a href="README.zh.md">简体中文</a></p>
 
-<p align="center">
-  <a href="assets/readme/wechat.png"><img height="20" alt="AdMuse WeChat user group" src="https://img.shields.io/badge/WeChat-079E59?style=flat-square&amp;logo=wechat&amp;logoColor=white"></a>
-  <a href="LICENSE"><img height="20" alt="Code licensed under Apache 2.0" src="https://img.shields.io/badge/Code-Apache--2.0-2878BA?style=flat-square"></a>
-  <a href="https://huggingface.co/rakowang089/AdMuse-Video"><img height="20" alt="AdMuse Video on Hugging Face" src="https://img.shields.io/badge/Hugging_Face-24292F?style=flat-square&amp;logo=huggingface&amp;logoColor=FFD21E"></a>
-  <a href="admuse-video/SKILL.md"><img height="20" alt="Agent skill" src="https://img.shields.io/badge/Agent-Skill-8455DC?style=flat-square&amp;logo=github&amp;logoColor=white"></a>
-  <a href="https://arxiv.org/pdf/2612.28881"><img height="20" alt="Tech report" src="https://img.shields.io/badge/arXiv-2612.28881-B31B1B?style=flat-square&amp;logo=arxiv&amp;logoColor=white"></a>
-</p>
+<h3 align="center">Turn a product photo into a video, a set of images or a playable ad.</h3>
 
-<p align="center">
-  <strong><a href="https://tencent.github.io/Admuse/?lang=en">Website</a> · <a href="ASSETS.md">Assets</a> · <a href="#quickstart">Quickstart</a> · <a href="#demo-gallery">Demos</a> · <a href="https://tencent.github.io/Admuse/assets/downloads/main.pdf">Technical Report</a> · <a href="assets/readme/README.zh.md">中文</a> · <a href="https://zyayoung.github.io/admuse-video-ads/">AI Video Ad Generator guide (EN/中文)</a></strong>
-</p>
-
-<p align="center">
-  <a href="ASSETS.md">
-    <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/asset-overview.webp">
-      <img src="assets/readme/ad-library.webp" width="960" alt="Browse the AdMuse library. Product ads, talking presenters, captions and effects scroll past in three rows.">
-    </picture>
-  </a>
-</p>
-
-<p align="center">
-  <a href="admuse-video/samples/CATALOG.md"><b>123&nbsp;samples</b></a> ·
-  <a href="assets/personas/README.md"><b>119&nbsp;personas</b></a> ·
-  <a href="ASSETS.md#ad-skills"><b>10&nbsp;skills</b></a> ·
-  <a href="ASSETS.md#effects"><b>80+&nbsp;effects</b></a> ·
-  <a href="ASSETS.md#captions"><b>9&nbsp;caption styles</b></a>
-</p>
-
-**AdMuse Video** turns winning ads into open-source skills and samples. Pick one or bring a reference ad. Your agent delivers an ad video and an editable project.
+<table width="100%">
+<tr>
+<td width="100%" valign="top">
+  <h2><a href="admuse-video/README.md">AdMuse Video →</a></h2>
+  <p>Choose a sample, direct each shot and edit the cut. <a href="admuse-video/README.md#demo-gallery">Watch demos</a> · <a href="admuse-video/samples/CATALOG.md">Browse samples</a></p>
+  <p align="center"><a href="admuse-video/README.md"><img src="assets/readme/asset-overview.webp" width="100%" alt="Video shots, presenters, captions and effects"></a></p>
+</td>
+</tr>
+<tr>
+<td width="100%" valign="top">
+  <h2><a href="admuse-image/README.md">AdMuse Image →</a></h2>
+  <p>Turn one product photo into a nine-panel story. <a href="admuse-image/README.md#demo-gallery">Browse 12 ad sets</a> · <a href="admuse-image/README.md#skill-comparisons">Compare results</a> · <a href="https://arxiv.org/abs/2612.42008">Technical report</a></p>
+  <p align="center"><a href="admuse-image/README.md"><img src="assets/image/previews/admuse-image.webp" width="100%" alt="Cat food and a plush charm in two nine-panel ads"></a></p>
+</td>
+</tr>
+<tr>
+<td width="100%" valign="top">
+  <h2><a href="admuse-playable/README.md">AdMuse Playable →</a></h2>
+  <p>Play 33 HTML builds from briefs, clips, store pages and existing playables. <a href="admuse-playable/README.md#from-scratch">From scratch</a> · <a href="admuse-playable/README.md#playable-to-playable">Playable to playable</a> · <a href="admuse-playable/README.md#interactive-products">Interactive products</a></p>
+  <p align="center"><a href="admuse-playable/README.md"><img src="assets/playable/cover.webp" width="100%" alt="Miaomiao with Snack hunt, Alpine triples, Neon strike and Flick football"></a></p>
+</td>
+</tr>
+</table>
 
 ## Quickstart
 
-Ask your agent (such as **Codex** or **WorkBuddy**) to install `tencent/admuse`, then attach your product photo:
+From the repository root, install the skill for the format you want to make. Attach a product photo in your agent and try a prompt below.
 
 ```sh
-npx skills add tencent/admuse
-# create a beauty creator’s shoppable video
+npx skills add ./admuse-video --skill admuse-video
+npx skills add ./admuse-image --skill admuse-image
+npx skills add ./admuse-playable --skill admuse-playable
 ```
 
-For new footage, use your agent’s generation tools or [connect a provider](admuse-video/docs/byo-providers.md). With just a product image and codex, try a motion graphics ad.
-
-[Local setup](admuse-video/docs/first-start.md) · [Run Studio](studio/README.md) · [Docs](admuse-video/docs/index.md) · [AdMuse platform](https://admuse.qq.com/#/index)
-
-## How it works
-
-**Swap the product, keep the cast.** [Try the swap](https://tencent.github.io/Admuse/?lang=en#parameters) and change the headline or captions in your browser.
-
-<p align="center">
-  <a href="https://tencent.github.io/Admuse/?lang=en#parameters"><img src="assets/readme/canvas.gif" width="720" alt="Editing the canvas in the website demo. The product changes from napkins to a hair dryer, the headline moves up and turns purple and white, and captions highlight one word at a time."></a>
-</p>
-
-| Start with | Try this with your agent |
+| Format | Try this with a photo of a travel mug |
 | --- | --- |
-| [Handheld review](admuse-video/samples/canvas/vk-261201-1652-35b6/vk-261201-1652-35b6.py) | Keep the car setting and the camera angle. Show my product in the first three seconds. |
-| [Luxury reveal](admuse-video/skills/product-montage/SKILL.md) | Start with a drop of serum. Pull back to reveal the bottle. |
-| [Reference ad](admuse-video/skills/rea-remake-v2/SKILL.md) | Match the cuts and camera moves. Replace the product and rewrite the offer. |
+| [Video](admuse-video/README.md) | Open with a commuter running for a train. Show the lid snapping shut in close-up, then cut to the cup inside a dry bag. |
+| [Image](admuse-image/README.md) | Create a three-by-three grid. Put the mug in the center and use the surrounding panels for lid details and everyday scenes. Keep the logo legible. |
+| [Playable](admuse-playable/README.md) | Drag the lid into place, then swipe to tilt the mug. On release, return it upright and reveal the dry bag. |
 
-⭐ **Star AdMuse** to save the [asset library](ASSETS.md).
+## Workspaces and resources
 
-## Demo gallery
-
-[Explore the full video gallery ↗](https://tencent.github.io/Admuse/?lang=en)
-
-### Code to video
-
-Use a frontier model such as *GPT-6.3 Astra* with AdMuse Video to create motion graphics for product launches and brand campaigns.
-
-<table>
-<tr>
-<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/30c6bbf4-80e8-4ac9-8d1d-e4b51d67336a" controls muted></video></td>
-<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/281e327b-a81e-4670-b3eb-ab48faad2dc6" controls muted></video></td>
-</tr>
-</table>
-
-<details>
-<summary>More code-to-video demos</summary>
-
-<table>
-<tr>
-<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/77d2e961-6047-46ed-8be0-732a3b755100" controls muted></video></td>
-<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/9cb6d47e-fc4b-488c-afbd-46acf3b67519" controls muted></video></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/e23402bb-ae3c-46f1-96dc-b84beeca9616" controls muted></video></td>
-<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/b2c403df-e766-4e35-9a54-9f0ff2a1b926" controls muted></video></td>
-</tr>
-</table>
-
-</details>
-
-### Skill/sample-guided ads
-
-<table>
-<tr>
-<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/ff759417-1a12-4cd6-9ec3-f6b5a322dc02" controls muted></video></td>
-<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/890d6aeb-2f5c-4b0b-9dd4-0095b229df33" controls muted></video></td>
-</tr>
-</table>
-
-<table>
-<tr>
-<td width="33%" valign="top"><video src="https://github.com/user-attachments/assets/4ad8ff91-1344-4926-8d2c-1db1635f2a90" controls muted></video></td>
-<td width="33%" valign="top"><video src="https://github.com/user-attachments/assets/8afa5a5e-045c-4e8e-ab04-6d8e33c6db3a" controls muted></video></td>
-<td width="33%" valign="top"><video src="https://github.com/user-attachments/assets/87180af7-8845-434b-af9c-7c9791f5c902" controls muted></video></td>
-</tr>
-</table>
-
-### Reference ads and remakes
-
-The reference ad is on the left; the AdMuse remake is on the right. In our head-to-head study of how closely the remakes followed the reference, AdMuse received **62.3%** of votes and HeyGen HyperFrames received **37.7%**.
-
-#### Over-ear noise-cancelling headphones
-
-<table>
-<tr>
-<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/4babe1ae-35e6-4068-a496-5898686c7e5d" controls muted></video></td>
-<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/0d79c0c0-7ef6-45d1-8001-e7fc71a97c59" controls muted></video></td>
-</tr>
-</table>
-
-#### LV Monogram 130
-
-<table>
-<tr>
-<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/7b43b6e8-b4f3-4fa3-a14b-70edf05ccc16" controls muted></video></td>
-<td width="50%" valign="top"><video src="https://github.com/user-attachments/assets/6320260b-369f-40e6-b4e9-038733aec8a9" controls muted></video></td>
-</tr>
-</table>
-
-## Coming soon
-
-We plan to open-source two more projects for ad creation.
-
-- **AdMuse Image** — An agent for creating product images and ad visuals.
-
-  <a href="https://github.com/user-attachments/assets/786794ea-c161-4280-a7ea-000711d3f159"><img src="https://github.com/user-attachments/assets/786794ea-c161-4280-a7ea-000711d3f159" width="70%" alt="AdMuse Image shows two nine-panel ads, one telling a story about feeding a cat and the other highlighting a plush penguin charm."></a>
-
-<table>
-<tr>
-<td><video src="https://github.com/user-attachments/assets/1aa0845a-8b9c-49b5-9ac5-678a88624601" controls muted></video></td>
-</tr>
-</table>
-
-- **Playable Ads** — Interactive game tryouts for ad campaigns.
-
-<table>
-<tr>
-<td><video src="https://github.com/user-attachments/assets/4b008ba1-e466-4cbe-89fd-f85f673eb7bc" controls muted></video></td>
-</tr>
-</table>
-
-## What can I make?
-
-| Format | Example | Creative approach |
-| --- | --- | --- |
-| Creator-led ad | [Skincare vlog](admuse-video/samples/canvas/vk-260924-0014-e021/vk-260924-0014-e021.py) | Open with a skincare concern and show the product in a timed offer card. |
-| Short drama | [Period comedy](admuse-video/samples/canvas/vk-261012-1909-3efc/vk-261012-1909-3efc.py) | Make a cleanser the solution to a character’s predicament. |
-| Motion graphics | [Code to video](#code-to-video) | Animate type, layouts and transitions locally with code. |
-| 3D product demo | [Headphones](#over-ear-noise-cancelling-headphones) | Pull the headphones apart to show how they work. |
-
-## How do I make a second version?
-
-A [canvas](admuse-video/docs/canvas.md) keeps the cast, shots, dialogue, effects and audio cues together. Ask your agent to keep the takes you like and regenerate only the shots that changed.
-
-> Keep the footage and music. Change the opening line, move the headline above the product and export a second cut.
-
-## Project links
-
-[Website](https://tencent.github.io/Admuse/) · [Hugging Face](https://huggingface.co/rakowang089/AdMuse-Video) · [WeChat](assets/readme/wechat.png)
-
-<p>
-  <a href="assets/readme/wechat.png"><img src="assets/readme/wechat.png" width="224" alt="QR code for the AdMuse WeChat user group"></a><br>
-  Scan to join the AdMuse WeChat user group
-</p>
-
-## Star History
-
-<a href="https://www.star-history.com/?repos=Tencent%2FAdMuse&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=Tencent/Admuse&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=Tencent/Admuse&type=date&legend=top-left" />
-   <img width="640" alt="Star History Chart" src="https://api.star-history.com/chart?repos=Tencent/Admuse&type=date&legend=top-left" />
- </picture>
-</a>
-
----
-
-Code under [Apache 2.0](LICENSE) · [Assets](ASSETS.md) · [Third-party notices](admuse-video/NOTICE)
+- [Video Studio](studio/video/README.md) · [Image & Playable Studio](studio/image-playable/README.md)
+- [Video asset library](ASSETS.md) · [StePO prompt optimization](admuse-image/stepo/README.md)
+- [Contributing](CONTRIBUTING.md) · [License](LICENSE) · [Video notices](admuse-video/NOTICE) · [Image notices](admuse-image/NOTICE) · [StePO MIT](admuse-image/stepo/LICENSE)

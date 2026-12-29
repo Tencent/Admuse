@@ -1,0 +1,785 @@
+{
+  "contract_version": "1.1",
+  "schema": "playable-platform-matrix-v1",
+  "generated_at": "2026-11-25",
+  "source": [
+    "overseas_playable_ads_research_2026-11.html (A-D evidence graded)",
+    "scenario-labs/skills scenario-playable-ads references/networks.md"
+  ],
+  "evidence_levels": {
+    "A": "official doc full text; usable as build basis, still run platform validator",
+    "B": "official page/summary seen but dated or partial; recheck original before production",
+    "C": "third-party only or conflicting; NEVER auto-generate trusted output, mark needs_human",
+    "D": "engineering recommendation, not platform-authored; do not promise as compliance"
+  },
+  "common_core": {
+    "size_hard_cap_bytes": 5242880,
+    "size_target_bytes": 3145728,
+    "offline_self_contained": true,
+    "ban_xhr_fetch_cdn_runtime_load_js_redirect": true,
+    "google_whitelist_exception": [
+      "fonts.googleapis.com",
+      "ajax.googleapis.com",
+      "cdnjs.cloudflare.com"
+    ],
+    "audio_muted_until_first_interaction": true,
+    "audio_stop_on_hide": true,
+    "timer_only_after_first_interaction": true,
+    "first_tap_never_opens_store": true,
+    "close_button_belongs_to_platform": true,
+    "safe_zone_50dp": true,
+    "end_card_requires_explicit_cta": true,
+    "no_third_party_tracking_pixels": true,
+    "note": "5MB hard cap is D-engineering-converged; per-platform caps below override. 2-3MB target is D, not platform-authored."
+  },
+  "cta_api_catalog": {
+    "mraid.open": {
+      "platforms": [
+        "applovin",
+        "unity",
+        "mraid_generic",
+        "vungle_exchange",
+        "chartboost",
+        "inmobi"
+      ],
+      "mraid": "2.0/3.0",
+      "wait_ready": true,
+      "note": "per scenario networks.md; liftoff is NOT mraid.open"
+    },
+    "FbPlayableAd.onCTAClick": {
+      "platforms": [
+        "meta",
+        "moloco",
+        "inmobi_tracking"
+      ],
+      "mraid": "forbidden",
+      "args": 0
+    },
+    "ExitApi.exit": {
+      "platforms": [
+        "google_ads"
+      ],
+      "script": "exitapi.js",
+      "script_host": "tpc.googlesyndication.com",
+      "script_url": "https://tpc.googlesyndication.com/pagead/gadgets/html5/api/exitapi.js"
+    },
+    "window.openAppStore": {
+      "platforms": [
+        "tiktok",
+        "pangle"
+      ],
+      "script": "Playable-sdk.js",
+      "script_url": "https://sf16-muse-va.ibytedtos.com/obj/union-fe-nc-i18n/playable/sdk/playable-sdk.js",
+      "script_position": "before_self_scripts"
+    },
+    "ScPlayableAd.onCTAClick": {
+      "platforms": [
+        "snapchat"
+      ]
+    },
+    "install": {
+      "platforms": [
+        "mintegral"
+      ],
+      "call": "install()",
+      "hooks": [
+        "gameReady",
+        "gameEnd",
+        "gameStart",
+        "gameClose",
+        "gameRetry"
+      ],
+      "evidence": "CTA+hooks unconfirmed per networks.md; verify in platform tool"
+    },
+    "postMessage.download": {
+      "platforms": [
+        "liftoff_accelerate",
+        "vungle_adaptive"
+      ],
+      "call": "parent.postMessage('download','*')",
+      "lifecycle": [
+        "complete",
+        "ad-event-init",
+        "ad-event-pause",
+        "ad-event-resume"
+      ],
+      "note": "networks.md assigns this to liftoff; lifecycle events from HTML report, evidence C"
+    },
+    "yandex.getClickURLNum": {
+      "platforms": [
+        "yandex"
+      ],
+      "call": "yandexHTML5BannerApi.getClickURLNum(1)",
+      "target": "assign to href, new window, left click only"
+    },
+    "window.playableSDK.openAppStore": {
+      "platforms": [
+        "kwai"
+      ],
+      "evidence": "C needs verify"
+    },
+    "HTML_ESC_CLICK_URL": {
+      "platforms": [
+        "inmobi"
+      ],
+      "role": "tracking placeholder + mraid.open(url) for real jump"
+    }
+  },
+  "platforms": {
+    "meta": {
+      "name": "Meta (Facebook/Instagram/Audience Network)",
+      "family": "standalone",
+      "evidence": "A",
+      "package_type": "single|zip",
+      "size_cap_bytes": null,
+      "size_caps": {
+        "single_html": 2097152,
+        "zip": 5242880,
+        "index_in_zip": 2097152
+      },
+      "zip_size_measure": "zip_file",
+      "file_count_cap": 100,
+      "index_location": "zip root ./index.html",
+      "orientation": "portrait + responsive; Instagram lead-in video only",
+      "cta_api": "FbPlayableAd.onCTAClick",
+      "forbidden": [
+        "mraid.js",
+        "mraid dependency",
+        "XMLHttpRequest",
+        "JS redirects",
+        "window.open() store jump"
+      ],
+      "audio": "muted default, no autoplay audio",
+      "qa_tool": "Meta Playable Preview / Ads Manager",
+      "prerequisite": "App Installs objective; business login for preview",
+      "conflict_note": "docs 2MB vs preview panel 5MB for index.html -> use stricter 2MB (scenario networks.md §Meta)",
+      "unconfirmed": [
+        "index.html must sit at ZIP root (docs names the file, not its place) - per scenario networks.md §Meta"
+      ],
+      "transform": {
+        "cta_mode": "fb_onCTAClick",
+        "strip_mraid": true,
+        "package": "keep_input"
+      },
+      "delivery_mode": "self_serve"
+    },
+    "google_ads": {
+      "name": "Google Ads - App campaigns",
+      "family": "standalone",
+      "evidence": "A",
+      "package_type": "zip",
+      "size_cap_bytes": 5242880,
+      "zip_size_measure": "zip_file",
+      "file_count_cap": 512,
+      "index_location": "zip root, relative paths only",
+      "orientation_field": "ad.orientation",
+      "orientation_values": [
+        "portrait",
+        "landscape",
+        "portrait,landscape"
+      ],
+      "ad_size_values": [
+        "320x480",
+        "480x320"
+      ],
+      "cta_api": "ExitApi.exit",
+      "cta_script": "exitapi.js",
+      "cta_script_optional": true,
+      "cta_script_note": "per scenario networks.md §Google exitapi.js is OPTIONAL; without it Google adds its own install button",
+      "cta_script_host": "tpc.googlesyndication.com",
+      "allowed_external": [
+        "Google Fonts",
+        "Google-hosted jQuery",
+        "GreenSock",
+        "CreateJS"
+      ],
+      "forbidden": [
+        "localStorage",
+        "non-relative paths",
+        "non-whitelisted external libs"
+      ],
+      "audio": "no sound before interaction",
+      "qa_tool": "Google Ads HTML5 Validator (Select for App Campaigns checked)",
+      "prerequisite": "NOT GAM/DBM/DBM display profiles; those use clickTag/SafeFrame/1MB",
+      "transform": {
+        "cta_mode": "exitapi",
+        "inject_exitapi_script": true,
+        "package": "zip"
+      },
+      "delivery_mode": "self_serve"
+    },
+    "applovin": {
+      "name": "AppLovin (Axon/Ads Manager)",
+      "family": "standalone",
+      "evidence": "A",
+      "package_type": "single",
+      "size_cap_bytes": 5242880,
+      "index_location": "single html, all assets base64/base122 inline",
+      "orientation": "portrait and landscape both usable",
+      "cta_api": "mraid.open",
+      "mraid_version": "2.0",
+      "mraid_required": true,
+      "wait_mraid_ready": "state != loading",
+      "timer_after_first_interaction": true,
+      "first_tap_never_opens_store": true,
+      "audio": "muted before first interaction, stop on hide",
+      "forbidden": [
+        "external resources",
+        "network calls"
+      ],
+      "qa_tool": "AppLovin Playable Preview / iOS+Android Preview App",
+      "companion_media": {
+        "video": "MP4/MOV 9:16 <=1GB <=60s",
+        "image": "GIF/JPEG/PNG <=10MB GIF<=60s",
+        "endcard": "9:16 >=270x480",
+        "icon": "1:1 >=50x50"
+      },
+      "transform": {
+        "cta_mode": "mraid_open",
+        "ensure_mraid": true,
+        "package": "single"
+      },
+      "delivery_mode": "self_serve"
+    },
+    "unity": {
+      "name": "Unity Ads (Unity Vector)",
+      "family": "standalone",
+      "evidence": "A",
+      "package_type": "single",
+      "size_cap_bytes": 5242880,
+      "index_location": "single minified index.html, no linked files/folders",
+      "orientation": "portrait and landscape; two responsive endcards",
+      "cta_api": "mraid.open",
+      "mraid_version": "3.0",
+      "mraid_required": true,
+      "mraid_note": "injected by Unity WebView; do NOT bundle mraid.js",
+      "wait_event": "viewableChange / isViewable",
+      "endcard": "after 15-60s video (30-60s long video beta)",
+      "forbidden": [
+        "self-drawn close button",
+        "XHR except compliant non-personal analytics",
+        "blocking platform UI"
+      ],
+      "qa_tool": "Unity dashboard preview",
+      "evidence_note": "'single-orientation playable deprecated' is third-party claim, unverified; build responsive dual orientation",
+      "transform": {
+        "cta_mode": "mraid_open",
+        "ensure_mraid": true,
+        "package": "single"
+      },
+      "delivery_mode": "self_serve"
+    },
+    "tiktok": {
+      "name": "TikTok Ads / TikTok Ad Network (Pangle)",
+      "family": "config_json",
+      "evidence": "A",
+      "package_type": "zip",
+      "size_cap_bytes": 5242880,
+      "index_location": "zip root index.html + config.json (first-level)",
+      "orientation_field": "playable_orientation",
+      "orientation_alias": "Playable_orientation (HTML report casing, kept for compatibility)",
+      "orientation_values": {
+        "0": "both",
+        "1": "portrait",
+        "2": "landscape"
+      },
+      "cta_api": "window.openAppStore",
+      "cta_script": "Playable-sdk.js",
+      "cta_script_position": "before </body> and before self scripts",
+      "forbidden": [
+        "mraid.js",
+        "external dynamic load",
+        "JS redirects",
+        "any HTTP request"
+      ],
+      "audio": "browser preview first click triggers; online auto",
+      "qa_tool": "TikTok Ads Manager preview",
+      "evidence_note": "confirmed per scenario networks.md §Pangle: config.json playable_orientation 0/1/2, SDK at bottom of body before developer JS, no HTTP/JS redirect, not mraid format",
+      "transform": {
+        "cta_mode": "openAppStore",
+        "inject_sdk_script": true,
+        "write_config_json": true,
+        "package": "zip"
+      },
+      "delivery_mode": "self_serve"
+    },
+    "snapchat": {
+      "name": "Snapchat App Playables",
+      "family": "config_json",
+      "evidence": "A",
+      "package_type": "zip",
+      "size_cap_bytes": 5242880,
+      "index_location": "zip root index.html + config.json",
+      "orientation_field": "playable_orientation",
+      "orientation_value": 1,
+      "orientation_lock": "portrait only",
+      "cta_api": "ScPlayableAd.onCTAClick",
+      "forbidden": [
+        "mraid.js",
+        "JS redirects",
+        "external dynamic load",
+        "external HTTP"
+      ],
+      "qa_tool": "Snapchat Ads Manager",
+      "prerequisite": "confirm account feature enabled",
+      "transform": {
+        "cta_mode": "sc_onCTAClick",
+        "write_config_json": true,
+        "force_orientation": 1,
+        "package": "zip"
+      },
+      "delivery_mode": "self_serve"
+    },
+    "moloco": {
+      "name": "Moloco Ads",
+      "family": "standalone",
+      "evidence": "C",
+      "evidence_note": "scenario networks.md §Moloco: EVERYTHING unconfirmed (guide refused automated reading; build follows search excerpts). Do not claim confirmed; verify in Moloco preview before delivery.",
+      "package_type": "single",
+      "size_cap_bytes": 5242880,
+      "index_location": "single .html/.htm, ZIP explicitly forbidden",
+      "orientation": "portrait and landscape; phone/tablet/desktop",
+      "cta_api": "FbPlayableAd.onCTAClick",
+      "forbidden": [
+        "XMLHttpRequest",
+        "mraid.js",
+        "external refs",
+        "HTTP",
+        "dynamic load",
+        "JS redirects"
+      ],
+      "qa_tool": "Moloco preview popup",
+      "reuse": "same file as Meta single-HTML (Meta/Moloco share CTA)",
+      "transform": {
+        "cta_mode": "fb_onCTAClick",
+        "strip_mraid": true,
+        "package": "single"
+      },
+      "delivery_mode": "self_serve"
+    },
+    "mintegral": {
+      "name": "Mintegral (AppGrowth/Playturbo/Mindworks)",
+      "family": "inapp_dsp",
+      "evidence": "A(5MB single HTML)/C(CTA+hooks)",
+      "evidence_note": "scenario networks.md §Mintegral: single HTML up to 5MB CONFIRMED; install() CTA and lifecycle hooks UNCONFIRMED.",
+      "package_type": "single",
+      "size_cap_bytes": 5242880,
+      "index_location": "single HTML file (per scenario networks.md; HTML report zip/folder note kept as unconfirmed_alternative)",
+      "unconfirmed_alternative": "zip/folder/html share the same base name; upload filename alnum+underscore only",
+      "orientation": "portrait+landscape, model adaptation",
+      "cta_api": "install",
+      "lifecycle_hooks": [
+        "gameReady",
+        "gameEnd",
+        "gameStart",
+        "gameClose",
+        "gameRetry"
+      ],
+      "mraid": false,
+      "cta_always_visible": true,
+      "forbidden": [
+        "load-and-jump",
+        "timed jump",
+        "override global console"
+      ],
+      "assets": "non-js/html to base64, UTF-8; CTA visible throughout",
+      "qa_tool": "Mintegral in-platform checker + Mindworks; manual review 1-2 business days",
+      "companion_media": {
+        "image": "1200x627 or 1200x628 required",
+        "icon": "512x512 required"
+      },
+      "transform": {
+        "cta_mode": "mintegral_install",
+        "inject_lifecycle": true,
+        "package": "single",
+        "needs_human": "install() CTA + hooks unconfirmed per scenario networks.md, verify with platform checker"
+      },
+      "delivery_mode": "self_serve"
+    },
+    "inmobi": {
+      "name": "InMobi DSP",
+      "family": "inapp_dsp",
+      "evidence": "A",
+      "package_type": "single|zip",
+      "size_cap_bytes": 5242880,
+      "index_location": "single index.html all-inline OR zip(index.html + subdirs), minified",
+      "orientation": "fullscreen portrait+landscape, responsive recommended",
+      "cta_api": "mraid.open",
+      "mraid_version": "3.0",
+      "mraid_required": true,
+      "tracking_placeholder": "FbPlayableAd.onCTAClick or $HTML_ESC_CLICK_URL",
+      "real_jump": "mraid.open(url) on user interaction",
+      "wait_event": "mraid.viewableChange before init",
+      "forbidden": [
+        "IEC mraid.js",
+        "HTTP",
+        "XMLHttpRequest",
+        "dynamic load",
+        "JS redirect",
+        "auto store jump"
+      ],
+      "qa_tool": "submit via InMobi POC (first 4 of 5 paths)",
+      "transform": {
+        "cta_mode": "mraid_open",
+        "tracking_placeholder": true,
+        "ensure_mraid": true,
+        "package": "keep_input"
+      },
+      "delivery_mode": "self_serve"
+    },
+    "liftoff_accelerate": {
+      "name": "Liftoff Accelerate (Vungle verifier family)",
+      "family": "inapp_dsp",
+      "evidence": "C",
+      "evidence_note": "scenario networks.md §Liftoff: EVERYTHING unconfirmed (help pages refused automated reading; search excerpts only). CTA is parent.postMessage('download','*'), NOT window.Liftoff.open. Two Liftoff pages disagree on sending 'complete'.",
+      "package_type": "zip",
+      "size_cap_bytes": 5242880,
+      "index_location": "ZIP with index.html at the root (per scenario networks.md §Liftoff)",
+      "orientation": "320x480/480x320, 768x1024/1024x768, 320x50, 728x90, 300x250",
+      "safe_zone": "top two corners 50x50 px may be occluded",
+      "cta_api": "parent.postMessage",
+      "cta_call": "parent.postMessage('download','*')",
+      "cta_wrapper_note": "window.Liftoff.open removed: not present in scenario networks.md",
+      "lifecycle": "postMessage('complete') at end card (conflicting docs; settle in verifier)",
+      "forbidden": [
+        "absolute URLs",
+        "http(s)://",
+        "iframe",
+        "window.location"
+      ],
+      "audio": "muted before first interaction",
+      "qa_tool": "Liftoff/Vungle creative verifier",
+      "transform": {
+        "cta_mode": "postmessage_download",
+        "inject_lifecycle": true,
+        "package": "zip",
+        "needs_human": "all specs unconfirmed per scenario networks.md; verify in Liftoff creative verifier"
+      },
+      "delivery_mode": "self_serve"
+    },
+    "vungle_adaptive": {
+      "name": "Vungle Adaptive Creative",
+      "family": "inapp_dsp",
+      "evidence": "A(behavior)/C(threshold)",
+      "package_type": "single",
+      "size_cap_bytes": 5242880,
+      "index_location": "flat package ad.html/index.html, no nested dirs",
+      "cta_api": "parent.postMessage",
+      "cta_call": "parent.postMessage('download','*')",
+      "lifecycle_events": [
+        "complete",
+        "ad-event-init",
+        "ad-event-pause",
+        "ad-event-resume"
+      ],
+      "complete_threshold": ">=5 interactions (CN doc says 3, EN says >=5 -> take >=5)",
+      "tokens": [
+        "START_MUTED"
+      ],
+      "forbidden": [
+        "vw/vh",
+        "document.location.reload",
+        "load-event init",
+        "// paths",
+        "auto click",
+        "complete+download together",
+        "direct store call"
+      ],
+      "qa_tool": "Vungle Creative Verifier",
+      "transform": {
+        "cta_mode": "postmessage_download",
+        "inject_lifecycle": true,
+        "package": "single"
+      },
+      "delivery_mode": "self_serve"
+    },
+    "yandex": {
+      "name": "Yandex Direct",
+      "family": "standalone_rebuild",
+      "evidence": "A",
+      "package_type": "zip",
+      "size_cap_bytes": 3145728,
+      "file_count_cap": 20,
+      "index_size_cap_bytes": 512000,
+      "index_location": "zip contains one HTML + JS/JSON/CSS/img; JS/CSS/SVG source inlined into HTML; bitmaps as one sprite atlas",
+      "orientation_sizes": [
+        "160x600",
+        "240x400",
+        "240x600",
+        "300x250",
+        "300x300",
+        "300x500",
+        "300x600",
+        "320x50",
+        "320x100",
+        "320x480",
+        "336x280",
+        "480x320",
+        "728x90",
+        "970x250",
+        "1000x120"
+      ],
+      "cta_api": "yandex.getClickURLNum",
+      "cta_call": "yandexHTML5BannerApi.getClickURLNum(1) -> assign to click-area href",
+      "mraid": false,
+      "forbidden": [
+        "video",
+        "audio",
+        "popup",
+        "obfuscated source",
+        "non-whitelisted external JS"
+      ],
+      "asset_naming": "latin alnum - . _ ~ only; ignore __MACOSX/.DS_Store/Thumbs.db",
+      "qa_tool": "Yandex preview",
+      "transform": {
+        "cta_mode": "yandex_clickurl",
+        "strip_audio_video": true,
+        "package": "zip",
+        "standalone_rebuild": true
+      },
+      "delivery_mode": "self_serve"
+    },
+    "kwai": {
+      "name": "Kwai for Business",
+      "family": "config_json",
+      "evidence": "C",
+      "package_type": "zip",
+      "size_cap_bytes": null,
+      "size_conflict": [
+        "3MB (whitelist to 10MB)",
+        "5MB",
+        "30MB"
+      ],
+      "index_location": "zip root index.html + config.json; filenames alnum+underscore (or hyphen)",
+      "orientation_field": "playable_orientation",
+      "orientation_values": {
+        "0": "both",
+        "1": "portrait",
+        "2": "landscape"
+      },
+      "cta_api": "window.playableSDK.openAppStore",
+      "forbidden": [
+        "mraid.js",
+        "JS redirects",
+        "external dynamic load",
+        "http/https requests"
+      ],
+      "cover_image": "square >=720x720 <=300KB",
+      "note": "CPV does not support playable; section explicitly NOT a build basis; must get current spec from Kwai and run real upload",
+      "qa_tool": "Kwai official/agent upload",
+      "transform": {
+        "cta_mode": "kwai_openAppStore",
+        "write_config_json": true,
+        "package": "zip",
+        "needs_human": "C-level: all specs unverified, must confirm with Kwai"
+      },
+      "delivery_mode": "self_serve"
+    },
+    "bigo": {
+      "name": "BIGO Ads (imo/Likee/BIGO AN)",
+      "family": "config_json",
+      "evidence": "C",
+      "package_type": "zip",
+      "size_cap_bytes": 5242880,
+      "index_location": "one ZIP per creative, zip root index.html + config.json",
+      "orientation_field": "playable_orientation",
+      "orientation_values": {
+        "0": "portrait or landscape",
+        "1": "portrait",
+        "2": "landscape"
+      },
+      "cta_api": null,
+      "cta_note": "official only says 'CTA must be integrated'; function name NOT public -> ask BIGO AM for Tencent doc tech spec",
+      "forbidden": [
+        "mraid.js",
+        "dynamic load/dep path concat",
+        "JS redirect",
+        "HTTP requests"
+      ],
+      "qa_tool": "BIGO test APK; AM whitelist required",
+      "transform": {
+        "cta_mode": "unknown",
+        "write_config_json": true,
+        "package": "zip",
+        "needs_human": "CTA function name unknown; cannot auto-generate trusted CTA"
+      },
+      "delivery_mode": "self_serve"
+    },
+    "mraid_generic": {
+      "name": "Generic MRAID buyer",
+      "family": "standalone",
+      "evidence": "A",
+      "package_type": "single",
+      "size_cap_bytes": 5242880,
+      "index_location": "single HTML, generic MRAID file",
+      "cta_api": "mraid.open",
+      "mraid_version": "2.0/3.0",
+      "wait_event": "ready + viewable, pause on viewableChange(false); first tap never opens store",
+      "evidence_note": "per scenario networks.md §Generic MRAID: behaves like unity including first-tap rule",
+      "transform": {
+        "cta_mode": "mraid_open",
+        "ensure_mraid": true,
+        "package": "single"
+      },
+      "delivery_mode": "self_serve"
+    },
+    "dt_exchange": {
+      "name": "DT Exchange (Digital Turbine / Fyber)",
+      "family": "programmatic_exchange",
+      "evidence": "B/C",
+      "delivery_mode": "bid_response",
+      "evidence_note": "OpenRTB bid response / MRAID creative, NO advertiser self-serve upload path. B/C evidence; validate in DSP/bidder before delivery.",
+      "package_type": "single",
+      "size_cap_bytes": null,
+      "index_location": "MRAID HTML snippet for bid response (not a self-serve upload package)",
+      "mraid_version": "2.0",
+      "cta_api": "mraid.open",
+      "forbidden_autoclaim": true,
+      "transform": {
+        "cta_mode": "mraid_open",
+        "ensure_mraid": true,
+        "package": "single",
+        "needs_human": "B/C evidence + bid-response delivery; confirm MRAID version and CSP with the DSP"
+      }
+    },
+    "chartboost_exchange": {
+      "name": "Chartboost Exchange",
+      "family": "programmatic_exchange",
+      "evidence": "B/C",
+      "delivery_mode": "bid_response",
+      "evidence_note": "OpenRTB bid response / MRAID creative, NO advertiser self-serve upload path. B/C evidence; validate in DSP/bidder before delivery.",
+      "package_type": "single",
+      "size_cap_bytes": null,
+      "index_location": "MRAID HTML snippet for bid response (not a self-serve upload package)",
+      "mraid_version": "1.0/2.0",
+      "cta_api": "mraid.open",
+      "forbidden_autoclaim": true,
+      "transform": {
+        "cta_mode": "mraid_open",
+        "ensure_mraid": true,
+        "package": "single",
+        "needs_human": "B/C evidence + bid-response delivery; confirm MRAID version and CSP with the DSP"
+      }
+    },
+    "vungle_exchange": {
+      "name": "Vungle Exchange",
+      "family": "programmatic_exchange",
+      "evidence": "B/C",
+      "delivery_mode": "bid_response",
+      "evidence_note": "OpenRTB bid response / MRAID creative, NO advertiser self-serve upload path. B/C evidence; validate in DSP/bidder before delivery.",
+      "package_type": "single",
+      "size_cap_bytes": null,
+      "index_location": "MRAID HTML snippet for bid response (not a self-serve upload package)",
+      "mraid_version": "2.0",
+      "cta_api": "mraid.open",
+      "forbidden_autoclaim": true,
+      "transform": {
+        "cta_mode": "mraid_open",
+        "ensure_mraid": true,
+        "package": "single",
+        "needs_human": "B/C evidence + bid-response delivery; confirm MRAID version and CSP with the DSP"
+      }
+    },
+    "applovin_rtb": {
+      "name": "AppLovin RTB (in-app exchange)",
+      "family": "programmatic_exchange",
+      "evidence": "B",
+      "delivery_mode": "bid_response",
+      "evidence_note": "OpenRTB bid response / MRAID creative, NO advertiser self-serve upload path. B/C evidence; validate in DSP/bidder before delivery.",
+      "package_type": "single",
+      "size_cap_bytes": 5242880,
+      "index_location": "MRAID HTML snippet for bid response (not a self-serve upload package)",
+      "mraid_version": "1.0/2.0/3.0",
+      "cta_api": "mraid.open",
+      "forbidden_autoclaim": true,
+      "transform": {
+        "cta_mode": "mraid_open",
+        "ensure_mraid": true,
+        "package": "single",
+        "needs_human": "B/C evidence + bid-response delivery; confirm MRAID version and CSP with the DSP"
+      },
+      "format": "HTML snippet, not full document; self-provided loading indicator"
+    }
+  },
+  "exchange_channels": {
+    "note": "Programmatic/exchange side: usually MRAID markup / bid response, not self-serve upload. Included for metadata completeness.",
+    "dt_exchange": {
+      "evidence": "B",
+      "mraid": "2.0",
+      "size_advice_bytes": 2097152,
+      "duration_s": 30,
+      "delivery": "bid response"
+    },
+    "chartboost_exchange": {
+      "evidence": "B/C",
+      "mraid": "1.0/2.0",
+      "cta": "mraid.open",
+      "close_button": "platform provides, 5s interstitial / 20s rewarded",
+      "delivery": "bid response"
+    },
+    "vungle_exchange": {
+      "evidence": "C",
+      "mraid": "2.0",
+      "video": "<=180s >=250kbps",
+      "delivery": "bid response"
+    },
+    "applovin_rtb": {
+      "evidence": "B",
+      "mraid": "1.0/2.0/3.0",
+      "format": "HTML snippet not full document",
+      "loading_indicator": "self-provided",
+      "size_cap_bytes": 5242880
+    },
+    "ironsource_exchange": {
+      "evidence": "A",
+      "mraid": "2.0",
+      "size_cap_bytes": 4194304,
+      "note": "scenario networks.md §Generic MRAID: ironSource Exchange MRAID 2.0, 4MB assets+code; keep build under 4MB, below generic 5MB cap. ironSource DAPI dapi.openStoreUrl() is unconfirmed (page redirects)."
+    },
+    "inmobi_dsp": {
+      "see": "platforms.inmobi"
+    }
+  },
+  "no_playable_format": [
+    "apple_ads",
+    "amazon_ads",
+    "reddit",
+    "pinterest",
+    "x_twitter",
+    "ironsource_ads_eol",
+    "meta_spark_eol"
+  ],
+  "auto_export_platforms": [
+    "meta",
+    "google_ads",
+    "applovin",
+    "unity",
+    "mraid_generic",
+    "moloco",
+    "mintegral",
+    "liftoff_accelerate",
+    "tiktok",
+    "snapchat",
+    "inmobi",
+    "vungle_adaptive",
+    "yandex",
+    "kwai",
+    "bigo",
+    "dt_exchange",
+    "chartboost_exchange",
+    "vungle_exchange",
+    "applovin_rtb"
+  ],
+  "notes": [
+    "ALIGNED against scenario-labs/skills scenario-playable-ads/references/networks.md (full 255-line original, read 2026-11-24): its confirmed targets meta/google/applovin/unity/mraid/moloco/mintegral/liftoff/pangle override the HTML report where they conflict. Corrections applied: (1) liftoff CTA = parent.postMessage('download','*') NOT window.Liftoff.open; (2) mintegral = single HTML NOT zip, CTA install(); (3) moloco evidence C (all unconfirmed) NOT A; (4) google exitapi.js optional; (5) meta index-at-zip-root unconfirmed; (6) pangle field playable_orientation confirmed lowercase; (7) added mraid_generic + ironSource exchange 4MB.",
+    "scenario networks.md tested only meta/applovin/google in real platform tools on 2026-02-11; every other target is fake-container QA or unconfirmed - do not overstate verification.",
+    "auto_export_platforms includes C-level platforms (kwai/bigo/moloco/liftoff) but they always emit needs_human and never claim submit_ready.",
+    "One source creative -> N platform builds via adaptation layer: packager + CTA injection + orientation declaration + lifecycle bridge + script whitelist + compliance precheck.",
+    "Platform-confirmed overrides (evidence A) take precedence over common_core D recommendations.",
+    "All generated builds require per-platform validator + a small real campaign before production; this skill never self-declares submit_ready."
+  ],
+  "delivery_modes": {
+    "self_serve": "advertiser uploads a full HTML/ZIP package to the network (15 targets incl. generic MRAID)",
+    "bid_response": "MRAID creative delivered inside an OpenRTB bid response; no self-serve upload; needs DSP/bidder validation"
+  }
+}

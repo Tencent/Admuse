@@ -1,0 +1,9 @@
+.env
+workspace/
+state/
+__pycache__/
+prompts/_rejected/
+# loop / MR-SAR / Prune 运行时生成的候选版本（基线 prompts/v0 保留）
+prompts/mock_*/
+prompts/*_structprune*/
+prompts/*_pareto_*/

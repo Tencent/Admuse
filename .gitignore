@@ -20,14 +20,14 @@ paper/*.lot
 paper/*.xdv
 *.tmp
 
-studio/frontend/node_modules/
-studio/frontend/dist/
+studio/video/frontend/node_modules/
+studio/video/frontend/dist/
 admuse-video/node/node_modules/
 workspace/
 __pycache__/
 
 production
-runtime
+/runtime
 .npm-cache
 .vk
 
@@ -38,3 +38,5 @@ skills-lock.json
 qa
 
 .DS_Store
+.ruff_cache/
+.env.local

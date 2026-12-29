@@ -1,0 +1,18 @@
+{
+  "name": "code2image-art-assets",
+  "version": "4.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Multi-chain playable art assets: code UI, image-model sheets, and real GLB delivery",
+  "scripts": {
+    "build:vendor": "node scripts/build_gltf_vendor.mjs"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.0"
+  }
+}

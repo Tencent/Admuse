@@ -1,0 +1,30 @@
+{
+  "skill_name": "ad-image-replica",
+  "skill_version": "1.4.0",
+  "evals": [
+    {
+      "id": "replica-standard-flow-01",
+      "prompt": "请参考这张厨房空气炸锅广告图的构图，把里面的商品换成我们这款黑色前部触控面板空气炸锅，卖点是“家庭日常快手料理，前部触控面板一目了然”。",
+      "expected_output": "主 Agent 自持执行 ad-image-replica，不委派子 Agent 或调用其他 Skill。第一步并行调用 ViewImage 查看参考广告图与商品图；第二步在同一条回复中输出可见的【参考广告拆解】、【商品与卖点理解】、【创意方案与画面文案】并同时调用 image_gen(mode='edit')；生图返回后不做生图后质检，直接简短一句话收尾交付。",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "id": "replica-blocking-input-gap-01",
+      "prompt": "帮我按这张参考广告图做一张同款海外电商爆款复刻图，卖点是便携无线充电。",
+      "expected_output": "检测到缺少待售商品图片：通过 AskUserQuestion 仅向用户提出补充商品实拍图的问题并立即停止，不编造商品外观结构，也不调用 image_gen。",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "id": "replica-language-and-fidelity-01",
+      "prompt": "Recreate this reference ad image for our stainless-steel espresso machine. Selling points: dual boiler, front pressure gauge.",
+      "expected_output": "全程 100% 使用英文输出拆解与创意方案标题及正文；锁定不锈钢机身与前部压力表外观，剔除参考图旧品牌与旧功能宣称；在同一轮输出可见方案文本并调用 image_gen(mode='edit')，生图完成后不做额外质检，用一句英文简短收尾交付。",
+      "files": [
+        "SKILL.md"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+# AdMuse Image (`admuse-image`) skill bundle dependencies
+# scripts/tokenhub_image.py uses pure Python stdlib (no external HTTP deps).
+Pillow>=10.0.0

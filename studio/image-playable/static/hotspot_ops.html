@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>热点数据链路与例行任务后台 · AdCreativeBuddy Ops</title>
+<link rel="icon" type="image/svg+xml" href="/static/assets/brand/adcreativebuddy-icon.svg">
+<link rel="stylesheet" href="/static/style.css?v=20261126-6">
+<link rel="stylesheet" href="/static/tcs.css?v=20261201-25">
+<link rel="stylesheet" href="/static/redesign.css?v=20261201-25">
+<style>
+body.ops-page {
+  margin: 0;
+  padding: 28px 24px 64px;
+  background: var(--bg, #f7f4f1);
+  color: var(--ink-1, #241d1c);
+  overflow-y: auto;
+  height: auto;
+}
+.ops-wrap {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.ops-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  background: #fff;
+  border: 1px solid rgba(36, 29, 28, .08);
+  border-radius: 16px;
+}
+.ops-header h1 {
+  margin: 4px 0 4px;
+  font-size: 20px;
+  font-weight: 600;
+}
+.ops-header .dim {
+  margin: 0;
+  font-size: 13px;
+  color: #6e6360;
+}
+.ops-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ops-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f3ece7;
+  color: #6b5d58;
+  font-size: 12px;
+  font-family: ui-monospace, monospace;
+}
+.ops-card {
+  background: #fff;
+  border: 1px solid rgba(36, 29, 28, .08);
+  border-radius: 16px;
+  padding: 20px 22px;
+}
+.ops-storage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+.ops-db-card {
+  border: 1px solid rgba(36, 29, 28, .08);
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: #fcfaf8;
+}
+.ops-db-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.ops-db-name {
+  font-weight: 600;
+  font-size: 14px;
+  font-family: ui-monospace, monospace;
+}
+.ops-db-size {
+  font-size: 13px;
+  font-weight: 600;
+  color: #9e4b2c;
+  font-family: ui-monospace, monospace;
+}
+.ops-db-path {
+  font-size: 11px;
+  color: #7d726e;
+  word-break: break-all;
+  margin-bottom: 10px;
+  font-family: ui-monospace, monospace;
+}
+.ops-tbl-list {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 4px 12px;
+  font-size: 12px;
+  font-family: ui-monospace, monospace;
+}
+.ops-tbl-list .k { color: #463d3b; }
+.ops-tbl-list .r { color: #6e6360; text-align: right; }
+.ops-tbl-list .b { color: #8c7f7b; text-align: right; }
+</style>
+<link rel="stylesheet" href="/static/cb-select.css?v=20261203-5">
+</head>
+<body class="cb-redesign ops-page">
+<div class="ops-wrap">
+  <header class="ops-header">
+    <div>
+      <span class="eyebrow">INTERNAL OPS CONSOLE</span>
+      <h1>热点数据链路与例行任务后台</h1>
+      <p class="dim">独立运维入口（/ops/hotspot）：所有业务数据与缓存统一落盘于 platform_root 下的双 SQLite 数据库（hotspot.db + cache.db）。</p>
+    </div>
+    <div class="ops-header-actions">
+      <span class="ops-badge" id="opsRootBadge">platform_root: 加载中…</span>
+      <button class="db-btn" id="opsRefreshAll" type="button">↻ 刷新全部</button>
+    </div>
+  </header>
+
+  <!-- 1. 例行更新监控与控制 -->
+  <section class="ops-card">
+    <div class="hs-routine" id="hsRoutine">
+      <div class="hs-routine-head">
+        <div>
+          <span class="eyebrow">SCHEDULER</span>
+          <h4>⏱ 例行更新监控与调度</h4>
+          <p class="dim">热点每小时增量拉取并自动判定与类目映射；爆款图片与爆款趋势每日定时更新。所有台账与日志均存储在 hotspot.db。</p>
+        </div>
+        <div class="hs-routine-actions">
+          <button class="db-btn primary" id="hsRoutineTrigger" type="button">立即执行一次</button>
+          <button class="db-btn" id="hsRoutineToggle" type="button">暂停</button>
+        </div>
+      </div>
+
+      <div class="hs-routine-stats" id="hsRoutineStats"></div>
+
+      <div class="hs-routine-controls">
+        <label class="hs-ctl">
+          <span>热点·每小时第几分钟</span>
+          <input id="hsCtlMinute" type="number" min="0" max="59" step="1">
+        </label>
+        <label class="hs-ctl">
+          <span>单次拉取条数</span>
+          <input id="hsCtlTotal" type="number" min="1" max="200" step="10">
+        </label>
+        <label class="hs-ctl">
+          <span>回溯天数</span>
+          <input id="hsCtlDays" type="number" min="1" max="7" step="1">
+        </label>
+        <label class="hs-ctl">
+          <span>趋势·每天几点</span>
+          <input id="hsCtlTrendHour" type="number" min="0" max="23" step="1">
+        </label>
+        <label class="hs-ctl">
+          <span>爆款图片·每天几点</span>
+          <input id="hsCtlEcomHour" type="number" min="0" max="23" step="1">
+        </label>
+        <button class="db-btn primary" id="hsCtlSave" type="button">保存配置</button>
+        <span class="hs-ctl-note" id="hsCtlNote"></span>
+      </div>
+
+      <div class="hs-routine-grid">
+        <div class="hs-ledger">
+          <div class="hs-panel-title">轮次台账 <span id="hsLedgerCount"></span></div>
+          <div class="hs-ledger-list" id="hsLedgerList">
+            <div class="db-empty">暂无执行记录</div>
+          </div>
+        </div>
+        <div class="hs-logs">
+          <div class="hs-panel-title">
+            执行日志（SQLite）
+            <span class="hs-logtabs" id="hsLogTabs">
+              <button type="button" class="on" data-src="pull">拉取</button>
+              <button type="button" data-src="judge">判定</button>
+              <button type="button" data-src="map">映射</button>
+            </span>
+          </div>
+          <pre class="hs-logbody" id="hsLogBody">（暂无日志）</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 数据链路总览、配置与自检 -->
+  <section class="ops-card">
+    <div class="dl-overview" id="dlOverview">
+      <div class="dl-ready" id="dlReady"></div>
+      <div class="dl-stages" id="dlStages"></div>
+    </div>
+
+    <div class="ops-storage-grid" id="opsStorageGrid"></div>
+
+    <div class="dl-config" id="dlConfig" style="margin-top:18px;">
+      <div class="dl-config-head">
+        <div>
+          <span class="eyebrow">DATA LINK CONFIG</span>
+          <h4>🔌 数据链路配置</h4>
+          <p class="dim">
+            配置已迁移到仓库根 <code>conf/main.conf</code>（只读）。修改后重启服务生效；下方仅供查看当前生效值。
+          </p>
+        </div>
+        <span class="dl-config-state" id="dlCfgState">加载中…</span>
+      </div>
+
+      <div class="dl-config-grid">
+        <label class="dl-cfg-field">
+          <span>链路模式</span>
+          <select id="dlCfgMode" disabled>
+            <option value="local">本地直读（宿主能挂 Ceph）</option>
+            <option value="api">数据接口（宿主看不到 Ceph）</option>
+            <option value="hybrid">混合（本地优先，缺失走接口）</option>
+          </select>
+        </label>
+        <label class="dl-cfg-field">
+          <span>写入根 platform_root（SQLite 落盘目录）</span>
+          <input id="dlCfgPlatform" type="text" placeholder="/data/platform" readonly>
+        </label>
+        <label class="dl-cfg-field">
+          <span>集中仓库路径（source_root）</span>
+          <input id="dlCfgSource" type="text" placeholder="/path/to/your/data_source" readonly>
+        </label>
+        <label class="dl-cfg-field">
+          <span>数据接口地址（api_url）</span>
+          <input id="dlCfgApi" type="text" placeholder="http://host:18090" readonly>
+        </label>
+        <label class="dl-cfg-field">
+          <span>访问令牌（api_token）</span>
+          <input id="dlCfgToken" type="password" placeholder="由环境变量提供" readonly>
+        </label>
+      </div>
+
+      <div class="dl-config-actions">
+        <button class="db-btn primary" id="dlCfgSave" type="button" disabled>配置见 conf/main.conf</button>
+        <button class="db-btn" id="dlCfgVerify" type="button">连通性自检</button>
+        <span class="dl-cfg-note" id="dlCfgNote"></span>
+      </div>
+
+      <div class="dl-verify" id="dlVerify" hidden></div>
+    </div>
+
+    <!-- 上游热点中台凭据（拉取热点必需；与数据链路是两条独立的通路） -->
+    <div class="dl-config" id="upstreamBlock" style="margin-top:18px;">
+      <div class="dl-config-head">
+        <div>
+          <span class="eyebrow">UPSTREAM CREDENTIAL</span>
+          <h4>📡 热点中台上游凭据</h4>
+          <p class="dim">
+            可选配置热点拉取上游令牌（<code>HOTSPOT_UPSTREAM_TOKEN</code>）。保存后写入
+            <code>~/.config/adcreative/hotpat.token</code>（600 权限、不入库），命令行与本地脚本会复用同一份；
+            未配置时可直接查询本地 <code>hotspot.db</code>。
+          </p>
+        </div>
+        <span class="dl-config-state" id="upTokenState">未检查</span>
+      </div>
+
+      <div class="dl-config-grid">
+        <label class="dl-cfg-field">
+          <span>上游访问令牌</span>
+          <input id="upTokenInput" type="password" placeholder="粘贴令牌；留空表示不修改" autocomplete="off">
+        </label>
+        <label class="dl-cfg-field">
+          <span>上游地址（可选）</span>
+          <input id="upTokenUrl" type="text" placeholder="https://your-hotspot-endpoint.example.com/" autocomplete="off">
+        </label>
+      </div>
+
+      <div class="dl-config-actions">
+        <button class="db-btn primary" id="upTokenSave" type="button">保存令牌</button>
+        <button class="db-btn" id="upTokenCheck" type="button">验证并查看配额</button>
+        <button class="db-btn" id="upTokenClear" type="button">清除令牌</button>
+        <span class="dl-cfg-note" id="upTokenNote"></span>
+      </div>
+
+      <div class="dl-verify" id="upTokenDetail" hidden></div>
+    </div>
+
+    <!-- LLM 接入（判定 / 类目映射 / 爆点解析共用） -->
+    <div class="dl-config" id="llmBlock" style="margin-top:18px;">
+      <div class="dl-config-head">
+        <div>
+          <span class="eyebrow">LLM ACCESS</span>
+          <h4>🤖 LLM 接入</h4>
+          <p class="dim">
+            可借势判定、类目映射与爆点解析共用这份配置（<code>DR_LLM_BASE_URL</code> /
+            <code>DR_LLM_API_KEY</code>）。保存后写入 <code>~/.config/adcreative/llm.env</code>
+            （600 权限、不入库），命令行与沙箱脚本会复用同一份，无需重启服务。
+          </p>
+        </div>
+        <span class="dl-config-state" id="llmState">未检查</span>
+      </div>
+
+      <div class="dl-config-grid">
+        <label class="dl-cfg-field">
+          <span>接入地址 base_url</span>
+          <input id="llmBase" type="text" placeholder="https://tokenhub.tencentmaas.com/v1" autocomplete="off">
+        </label>
+        <label class="dl-cfg-field">
+          <span>API Key（留空表示不修改）</span>
+          <input id="llmKey" type="password" placeholder="sk-..." autocomplete="off">
+        </label>
+        <label class="dl-cfg-field">
+          <span>模型</span>
+          <input id="llmModel" type="text" placeholder="hy4-flash" autocomplete="off">
+        </label>
+      </div>
+
+      <div class="dl-config-actions">
+        <button class="db-btn primary" id="llmSave" type="button">保存配置</button>
+        <button class="db-btn" id="llmCheck" type="button">测试连通</button>
+        <button class="db-btn" id="llmClear" type="button">清除配置</button>
+        <span class="dl-cfg-note" id="llmNote"></span>
+      </div>
+
+      <div class="dl-verify" id="llmDetail" hidden></div>
+    </div>
+  </section>
+
+  <!-- 3. 只读数据浏览器（/api/data/*） -->
+  <section class="ops-card">
+    <div style="margin-bottom:12px;">
+      <span class="eyebrow">DATA BROWSER</span>
+      <h4 style="margin:4px 0 4px;">只读数据接口浏览器</h4>
+      <p class="dim" style="margin:0;font-size:13px;color:#6e6360;">用于核验远端或本地只读 data_api 暴露的目录树与源文件内容。</p>
+    </div>
+    <div class="data-browser" id="dataBrowser">
+      <div class="db-bar">
+        <label class="db-field">
+          <span>接口地址</span>
+          <input id="dbBase" type="text" placeholder="http://host:18090" autocomplete="off">
+        </label>
+        <label class="db-field db-token">
+          <span>访问令牌</span>
+          <input id="dbToken" type="password" placeholder="X-Data-Token" autocomplete="off">
+        </label>
+        <button class="db-btn primary" id="dbConnect" type="button">连接</button>
+        <button class="db-btn" id="dbRemember" type="button" title="保存在本浏览器 localStorage">记住</button>
+        <span class="db-status" id="dbStatus">未连接</span>
+      </div>
+
+      <div class="db-main">
+        <aside class="db-side">
+          <div class="db-side-head">
+            <span>目录</span>
+            <button class="db-mini" id="dbRefreshTree" type="button" title="重新加载">↻</button>
+          </div>
+          <div class="db-tree" id="dbTree">
+            <div class="db-empty">连接后加载目录树</div>
+          </div>
+        </aside>
+
+        <div class="db-panel">
+          <div class="db-crumb" id="dbCrumb">—</div>
+          <div class="db-toolbar">
+            <input id="dbFilter" type="text" placeholder="按名称过滤（回车）" autocomplete="off">
+            <select id="dbSuffix">
+              <option value="">全部类型</option>
+              <option value=".json">.json</option>
+              <option value=".jsonl">.jsonl</option>
+              <option value=".csv">.csv</option>
+              <option value=".md">.md</option>
+            </select>
+            <button class="db-btn" id="dbUp" type="button">↑ 上级</button>
+            <span class="db-count" id="dbCount"></span>
+          </div>
+
+          <div class="db-list" id="dbList">
+            <div class="db-empty">选择左侧目录查看文件</div>
+          </div>
+
+          <div class="db-preview-head">
+            <span>预览</span>
+            <span class="db-preview-meta" id="dbPreviewMeta"></span>
+          </div>
+          <pre class="db-preview" id="dbPreview">（选中文件后在这里显示内容）</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/static/cb-select.js?v=20261203-5"></script>
+<script src="/static/hotspot_ops.js?v=20261202-1"></script>
+</body>
+</html>

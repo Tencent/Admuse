@@ -1,0 +1,67 @@
+# ── Secrets & Local Environment ─────────────────────────────
+.env
+.env.local
+.env.*.local
+!.env.example
+.npmrc
+
+# ── Runtime Data & Databases ────────────────────────────────
+# Allow sanitized demo fixture; ignore all runtime data & DB files
+data/state/
+data/sessions/
+data/workspaces/
+data/uploads/
+data/memory/
+data/*
+!data/demo/
+data/demo/*
+!data/demo/demo_fixtures.json
+
+var/
+workspace/
+logs/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.log
+server.log*
+.data_link_root
+
+# ── Python / Node / Tooling Caches ──────────────────────────
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+node_modules/
+
+# ── Backups & OS Artifacts ──────────────────────────────────
+bak/
+backup_*/
+*.tgz
+*.tar.gz
+*.bak-*
+.DS_Store
+
+# ── Legacy Unreferenced Static Assets ───────────────────────
+static/assets/home/_src/
+static/assets/home/v3/
+static/assets/home/v4/
+static/assets/home/v5/
+static/assets/home/v6/
+static/assets/home/v7/
+static/assets/home/v8/
+static/assets/home/v9/
+static/assets/home/*.webp
+!static/assets/home/hero-bg.webp
+!static/assets/home/hero-bg-2.webp

@@ -1,0 +1,5 @@
+# playable-delivery · Python 依赖
+# 宿主 run_skill_script 在部署阶段按此文件预热 per-skill venv，运行时只读复用；
+# session 内不安装依赖。见 scripts/prewarm_skill_venvs.py。
+# audit/report/pack/toolkit 只用标准库；adapt 的自动压图与 transform --compress 用 Pillow 压缩超限图片（缺失时优雅降级）。
+Pillow>=10.0

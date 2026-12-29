@@ -1,0 +1,4 @@
+# AdMuse Playable (`admuse-playable`) skill bundle dependencies
+Pillow>=10.0.0
+# Optional (only needed for headless browser playthrough verification `agent_toolkit.py verify`):
+# playwright>=1.64,<2

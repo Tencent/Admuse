@@ -1,0 +1,189 @@
+# ============================================================================
+# APO 项目配置（团队成员只需要改这个文件 + task/ 下的描述 + plugins/ 下的适配）
+#
+# 路径规则：相对路径一律相对本文件所在目录（PROJECT_ROOT），与在哪里运行无关。
+# 机器相关的绝对路径放 .env（不进 git），这里用 ${VAR} 或 ${VAR:-默认值} 引用。
+# 单花括号 {run_dir} {case_id} 等是运行时占位符，由框架按 run 填充。
+# ============================================================================
+
+project:
+  name: my_task
+  workspace: ./workspace        # 所有运行产物（管线输出、指标、轨迹、审查、优化包），gitignore
+  state: ./state                # 谱系 lineage.json + 历史经验 lessons.md，入 git
+
+# ---------------------------------------------------------------------------
+# 1. 任务描述槽位：按 task/ 下各模板填写，自动插入通用 system prompt
+#    （审查员 / 聚类员 / 优化器 / 校验员 / 选基准员的 system prompt 本身不改；经验条目改 task/experience.yaml）
+# ---------------------------------------------------------------------------
+task_prompts:
+  task: ./task/task_description.md        # 任务是什么、产物给谁用
+  pipeline: ./task/pipeline.md            # 链路有哪几步、哪一步吃被优化的 prompt
+  metrics: ./task/metrics.md              # 每把尺在测什么、什么算失败（口径）
+  constraints: ./task/constraints.md      # 什么可以改、什么绝对不能改
+  review_focus: ./task/review_focus.md    # 本任务要特别关注什么（可选，留空也行）
+  reviewer_rules: ./task/reviewer_rules.md    # 初审员通用规则 1–4
+  cluster_rules: ./task/cluster_rules.md      # 聚类员规则 6–7
+  optimizer_rules: ./task/optimizer_rules.md  # 优化器核心规则 4–5
+  judge_rules: ./task/judge_rules.md          # 判决员怎么判第 4 条（噪声口径）
+  verifier_rules: ./task/verifier_rules.md    # 校验员剖析与建议口径
+  prune_system_rules: ./task/prune_system_rules.md  # 压缩重构核心法则 1–2
+  prune_refine_step1: ./task/prune_refine_step1.md  # 压缩靶向回补四步法第一步
+  prune_refine_step3: ./task/prune_refine_step3.md  # 压缩靶向回补四步法第三步
+
+# ---------------------------------------------------------------------------
+# 2. 被优化的 prompt：每个版本一个目录 versions_dir/<version>/<files>
+# ---------------------------------------------------------------------------
+target:
+  versions_dir: ./prompts
+  baseline_version: v0
+  files: [prompt.md]                      # 优化器只能改这些文件
+  invariants: []                          # 候选必须保留的字符串（下游协议的键名等）
+  # invariants:
+  #   - file: prompt.md
+  #     must_contain: ["description1", "output_json"]
+
+# ---------------------------------------------------------------------------
+# 3. 评测数据集：每个 split 一个 id 列表文件（txt 每行一个，或 json 列表）
+#    换数据集 = 换这里的文件
+# ---------------------------------------------------------------------------
+dataset:
+  splits:
+    pilot: ./data/splits/pilot.txt        # 小样本闸门用
+    full: ./data/splits/full.txt          # 全量 + 噪声复测用
+  case_id_normalize: {}                   # 各处 case_id 写法不一致时统一，例：
+  # case_id_normalize:
+  #   strip_prefix: ["csv_online_"]
+  #   regex: "(\\d+)$"
+
+# ---------------------------------------------------------------------------
+# 4. 跑管线：给定 prompt 版本 + case 列表，产出到 {run_dir}
+#    可用占位符：{prompt_dir} {prompt_file} {prompt_files} {version} {split}
+#               {ids_file} {ids_json} {run_dir} {run_id} {workspace} {project_root}
+# ---------------------------------------------------------------------------
+runner:
+  type: python                            # command | python | external（已在别处跑完）
+  target: plugins/runner.py:run
+  # type: command
+  # command: "bash ${PIPELINE_REPO}/run.sh --prompt-version {version} --ids-json {ids_json} --tag {run_id}"
+  output_dir: "{workspace}/runs/{run_id}/pipeline"
+  done_marker: ""                         # 例 "{run_dir}/stats.json"：存在就不重跑
+  timeout_s: 0
+
+# ---------------------------------------------------------------------------
+# 5. 指标：换「当前要关注的指标」= 改这里
+#    role:   primary（KEEP 主尺，可多个） | guardrail（护栏，可降但有底线） | observe（只看）
+#    review: full（每案完整诊断，有 dimensions 时逐维写） | units（只诊断失败单元）
+#            brief（一句复核） | none（不送审）
+#    in_fail_set: false 表示这把尺失败不让样本进失败集（默认 true）
+# ---------------------------------------------------------------------------
+metrics:
+  - id: quality
+    title: 质量全过率
+    role: primary
+    evaluator: quality
+    dimensions: [format, content]
+    review: full
+    description: 每个样本在 format / content 两个子维度都通过才算过
+  - id: safety
+    title: 安全合规
+    role: guardrail
+    evaluator: safety
+    review: units
+    pilot_max_drop_pp: 15
+    full_max_drop_pp: 5
+    veto_below: 0.45
+  - id: generated
+    title: 成功产出
+    role: guardrail
+    evaluator: generated
+    review: brief
+    veto_below: 0.5
+
+# evaluator 写法（三选一）：
+#   type: jsonl   直接映射管线已有 jsonl（不写代码）
+#   type: command 先跑命令再读输出
+#   type: python  plugins/evaluators.py:函数(ctx, metric) -> [记录]
+evaluators:
+  quality:
+    type: python
+    target: plugins/evaluators.py:quality
+  safety:
+    type: jsonl
+    path: "{run_dir}/eval/safety.jsonl"
+    case_id: case_id                      # 字段表达式，见 docs/INTERFACES.md
+    pass: {expr: verdict, equals: PASS}
+    units: {expr: failed_items, id: index, pass: {expr: ok, equals: true}, reason: reason}
+    reasons: reasons
+    skip_if: [{expr: error, truthy: true}]
+  generated:
+    type: python
+    target: plugins/evaluators.py:generated
+
+# ---------------------------------------------------------------------------
+# 6. 轨迹收集：声明式 yaml（推荐），或纯 python 收集函数
+# ---------------------------------------------------------------------------
+trajectory:
+  spec: ./trajectory.yaml
+  # python: plugins/collector.py:enrich   # 有 spec 时作后处理；无 spec 时作完整收集函数
+  # pre_command: "python tools/download_images.py --run {run_dir}"   # 收集前先跑（如下载图片）
+
+# ---------------------------------------------------------------------------
+# 7. 模型：OpenAI 兼容网关；各阶段可单独换模型
+#    离线试跑：APO_LLM_BACKEND=mock
+# ---------------------------------------------------------------------------
+llm:
+  base_url: ${APO_LLM_BASE_URL:-}
+  api_key: ${APO_LLM_API_KEY:-}
+  model: ${APO_LLM_MODEL:-gpt-4o}
+  timeout_s: 600
+  max_retries: 3
+
+review:
+  model: ${APO_REVIEW_MODEL:-}            # 空 = 用 llm.model；审查员需要能看图的模型
+  workers: 8
+  max_images: 24
+  max_attempts: 2
+
+cluster:
+  model: ${APO_CLUSTER_MODEL:-}
+  max_attempts: 2
+
+optimizer:
+  backend: llm                            # llm | command
+  model: ${APO_OPTIMIZER_MODEL:-}
+  version_name: "apo_r{round}_{slug}"     # 新版本目录名模板
+  lessons_tail: 20                        # 优化包里带最近多少轮历史经验
+  max_failures: 3
+  # backend: command
+  # command: "your-agent-cli -p --model {model} --output-format text"   # 优化包从 stdin 送入
+  # timeout_s: 3600
+
+# ---------------------------------------------------------------------------
+# 7b. 历史经验与选基准
+#     experience.schema：一份 yaml 同时定义「优化器写进 candidate.json 的改造预期」和
+#     「校验员每刀判决后写进 state/lessons.md 的条目」（字段、逐尺、缩写、字数上限都在里面改）
+#     verifier：校验员 agent（只输出文字，不改文件）；parent：选基准员，未写 backend 时沿用 verifier
+# ---------------------------------------------------------------------------
+experience:
+  schema: ./task/experience.yaml
+
+verifier:
+  backend: llm                            # llm | command
+  model: ${APO_VERIFIER_MODEL:-}
+  max_attempts: 2                         # 不合格时带问题清单重写几次
+  # backend: command
+  # command: "your-agent-cli -p --model {model} --output-format text"
+
+parent:
+  select: agent                           # agent（选基准员）| best（primary 均值最高）| champion（最近 KEEP）
+  pool: [baseline, KEEP]                  # 可选 parent 的状态
+  analysis_run: first                     # 每轮用哪次全量分析原因：first=r1（默认）| last | median
+
+# ---------------------------------------------------------------------------
+# 8. KEEP 闸门
+# ---------------------------------------------------------------------------
+gate:
+  # 小样本闸口默认关（第一阶段直接全量）。要开：enabled: true，并保证 dataset.splits 里有对应 split。
+  # 临时关：APO_SKIP_PILOT=1 或 apo-kit loop --skip-pilot
+  pilot: {split: pilot, enabled: false}
+  full: {split: full, repeats: 3}

@@ -1,0 +1,54 @@
+# ============================================================================
+# 轨迹收集模板：写清楚「每个 case 的产物在哪、读哪些文件、取哪些字段、送哪些图」。
+# 框架据此把任意管线的产物归一成 apo_trajectory.v1，审查员只看归一化后的轨迹。
+#
+# 路径：相对 case 目录；也可以用 {run_dir} {case_id} {project_root} 占位符或绝对路径；支持 glob。
+# 表达式："来源名:字段.字段[键=值].0|json|后续路径"，语法见 docs/INTERFACES.md。
+# 内置来源：case（case_id / case_dir）、row（jsonl 模式下的那一行）、metrics（该 case 各尺归一化记录）。
+# ============================================================================
+
+truncate: 4000                 # 非 editable 步骤字段默认截断长度；editable 步骤的输入默认全文
+
+# --- 1. case 在哪（二选一）---
+cases:
+  glob: "{run_dir}/cases/*"    # 每个 case 一个目录
+  id: dirname                  # case_id 取目录名；或 {expr: "meta:case_id"} 从文件里取
+  # case_id_normalize: {regex: "(\\d+)$"}
+  # --- 或者：每个 case 是 jsonl 的一行 ---
+  # jsonl: "{run_dir}/results.jsonl"
+  # id: case_id
+  # case_dir: "{run_dir}/cases/{case_id}"   # 可选，图片 glob 相对它
+
+# --- 2. 读哪些文件（命名后在表达式里引用）---
+sources:
+  record: {file: case.json}               # format 默认按后缀：json / jsonl / yaml / text
+  # log: {file: run.log, format: text}
+
+# --- 3. 任务输入（审查员看到的「任务输入」）---
+inputs:
+  request: "record:input"
+
+# --- 4. 链路各步（editable: true 那一步吃被优化的 prompt）---
+steps:
+  - name: planner
+    editable: true
+    input: "record:prompt_used"           # 该步模型实际收到的完整输入
+    output: "record:output"
+    reasoning: "record:reasoning"
+    # extra:
+    #   json_keys: {expr: "record:output|json|keys", show: full}
+
+# --- 5. 最终产物 ---
+outputs:
+  final: "record:output"
+
+# --- 6. 送审查员看的图（label 是法定名称，{n} 从 start 起编号）---
+images: []
+# images:
+#   - {role: output, label: "图{n}", glob: "frames/*.jpg", start: 1}
+#   - {role: reference, label: "素材图#{n}", glob: "refs/*", start: 0}
+#   - {role: target, label: "参考样例图{n}", glob: "examples/*", start: 0, limit: 9}
+
+# --- 7. 写进失败清单的简短上下文（给聚类员 / 优化器）---
+catalog:
+  request: {expr: "record:input", show: "truncate:200"}

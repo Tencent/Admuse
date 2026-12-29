@@ -1,0 +1,16 @@
+{
+  "name": "ad-image-replica",
+  "description": "Self-contained e-commerce Ad Image Replica & Creative Fission: takes product photos, selling points, and reference ad images, deconstructs the reference ad layout and visual hierarchy, locks product identity, and generates either a 1:1 replicated ad image (replica mode) or four strategically distinct ad variants by selling_points / scenarios / ai (fission mode) via image_generate.",
+  "version": "2.0.0",
+  "type": "builtin",
+  "locales": {
+    "zh-CN": {
+      "displayName": "广告图爆款复刻与裂变",
+      "description": "结合真实商品图、卖点和参考广告，支持单图 1:1 复刻与四策略创意裂变。"
+    },
+    "en-US": {
+      "displayName": "Ad Image Replica & Fission",
+      "description": "Replicate a reference ad layout with your product (1:1) or generate 4 strategic creative fission variants."
+    }
+  }
+}

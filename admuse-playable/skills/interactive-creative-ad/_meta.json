@@ -1,0 +1,62 @@
+{
+  "name": "interactive-creative-ad",
+  "description": "将商品文案、实拍图或视频制作为单文件 HTML5 互动创意广告 V2（Interactive Creative Ad V2 / 互动创意广告V2 / 商品互动广告）。由平台主 Agent 自主构思创意玩法、选型组合 PlayableComponents 核心构件与动态卖点奇观、按需调配素材、编写交互代码并经真机截图审视打磨后交付。触发场景：互动创意广告V2、用 v2 做互动创意广告、商品互动广告、电商互动广告、给这个商品做个互动创意广告、Interactive Creative Ad V2。",
+  "version": "2.0.0",
+  "type": "custom",
+  "locales": {
+    "zh-CN": {
+      "displayName": "互动创意广告V2",
+      "description": "由平台主 Agent 自主决策每一步（创意构思、构件组合、素材调配、交互编码与真机截图审视）的轻量级互动创意广告技能"
+    },
+    "en-US": {
+      "displayName": "Interactive Creative Ad V2",
+      "description": "Lightweight agent-driven skill where the host Agent decides every step to build single-file HTML5 Interactive Creative Ads"
+    }
+  },
+  "params": [
+    {
+      "id": "orientation",
+      "type": "single",
+      "default": "portrait",
+      "locales": {
+        "zh-CN": {
+          "title": "画幅朝向",
+          "options": [
+            "portrait",
+            "landscape"
+          ]
+        },
+        "en-US": {
+          "title": "Orientation",
+          "options": [
+            "portrait",
+            "landscape"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tier",
+      "type": "single",
+      "default": "standard",
+      "locales": {
+        "zh-CN": {
+          "title": "制作模式",
+          "options": [
+            "standard",
+            "high_fidelity",
+            "fast"
+          ]
+        },
+        "en-US": {
+          "title": "Production Mode",
+          "options": [
+            "standard",
+            "high_fidelity",
+            "fast"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Lavazza · 咖啡风味转盘</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#160a06;display:grid;place-items:center;height:100vh;height:100dvh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overflow:hidden;color:#fff0cf;font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+main{position:relative;overflow:hidden;text-align:center;isolation:isolate;container-type:size;
+  background:radial-gradient(ellipse at 38% 43%,#a4532a,#562311 53%,#2c1008 86%,#210b06);
+  user-select:none;-webkit-user-select:none}
+main::before{content:"";position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(130deg,transparent 4%,#ffbb5b20 11%,transparent 14% 17%,#ffca7d1f 20%,transparent 29%),
+  radial-gradient(ellipse at 90% 70%,#ff980b22,transparent 45%)}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline-offset:-4px}
+header,footer{position:absolute;left:0;right:0;pointer-events:none}
+header{top:4.5%}
+.brand{display:flex;align-items:center;justify-content:center;gap:4cqw}
+.brand img{width:24cqw;display:block}
+.brand::before,.brand::after{content:"";width:15cqw;height:1px;background:linear-gradient(90deg,transparent,#efb570)}
+.brand::after{transform:rotate(180deg)}
+h1{font-size:min(9.3cqw,5.55cqh);margin:1.25cqh 0 0;line-height:1.24;
+  letter-spacing:.06em;text-indent:.06em;font-weight:900;color:#ffedc8;text-shadow:0 .07em .04em #41190d}
+p{margin:.95cqh 0 0;color:#f5cc98;letter-spacing:.14em;font-size:min(3.55cqw,2.24cqh)}
+button{appearance:none;cursor:pointer;color:inherit;border:none;touch-action:manipulation;font:inherit}
+#sound{position:absolute;right:2.2%;top:2.3%;height:12cqw;width:12cqw;display:grid;place-items:center;background:none}
+#sound svg{width:5.3cqw;stroke:#ffe0a9;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#sound[aria-pressed=true] #mute,#sound[aria-pressed=false] #waves{display:none}
+footer{bottom:4%;display:grid;justify-items:center}
+#action{position:relative;pointer-events:auto;width:65cqw;height:min(15cqw,8.75cqh);border-radius:20cqw;
+  background:linear-gradient(#fff0c0,#ffcc70 60%,#eca544);border:1.5px solid #ffdb8e;
+  box-shadow:inset 0 0 0 .65cqw #fff2c33d,0 .98cqw #ac5822,0 2.2cqw 4cqw #1b080983;
+  color:#57220f;font-size:min(6cqw,3.62cqh);font-weight:900;letter-spacing:.12em;text-indent:.12em;overflow:hidden}
+#action::before{content:"";position:absolute;inset:0;transform:translateX(-100%);
+  background:linear-gradient(115deg,transparent 32%,#fff6ce99 46%,transparent 60%);animation:shine 3.6s infinite}
+@keyframes shine{45%,100%{transform:translateX(100%)}}
+#action:active{transform:translateY(2px)}
+#action:disabled{cursor:default}
+#action svg{vertical-align:-.14em;width:1.05em;margin-right:.38em;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
+#hint{margin-top:2.15cqh;color:#f6ce9d;font-size:min(3.45cqw,2.1cqh);letter-spacing:.08em}
+@media(prefers-reduced-motion:reduce){#action::before{animation:none}}
+</style>
+<main id="stage">
+  <canvas id="dial" tabindex="0" role="button" aria-label="轻拨或点击转盘，也可按回车键转动"></canvas>
+  <header>
+    <div class="brand"><img id="logo" alt="Lavazza" src="data:image/webp;base64,{{logo}}"></div>
+    <div aria-live="polite"><h1 id="title">咖啡风味转盘</h1><p id="line">三款拼配 · 今天喝哪一杯？</p></div>
+  </header>
+  <button id="sound" aria-label="音效" aria-pressed="false">
+    <svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="mute" d="M16 10l5 5m-5 0 5-5"/><path id="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg>
+  </button>
+  <footer>
+    <button id="action" disabled><svg viewBox="0 0 24 24"><path d="M20 10a8.5 8.5 0 1 0 0 5M20 4v6h-6"/></svg><span id="verb">转一转</span></button>
+    <div id="hint">也可以用手指轻拨转盘</div>
+  </footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const stage = $('stage'), canvas = $('dial'), ctx = canvas.getContext('2d');
+const action = $('action'), sound = $('sound');
+const photos = {
+  venice:'{{venice}}', rome:'{{rome}}', decaf:'{{decaf}}', bean:'{{bean}}',
+  latte:'{{latte}}', espresso:'{{espresso}}', patio:'{{patio}}'
+};
+const blends = [
+  {name:'提拉米苏', pack:'venice', scene:'latte', title:'晨光冰拿铁', line:'威尼斯风情 · 提拉米苏味',
+    tip:'杯中加冰，倒入牛奶和咖啡液', colors:['#fff6cf','#ffcf73','#ee973d'], ink:'#683217'},
+  {name:'意式浓缩', pack:'rome', scene:'espresso', title:'午后甜点时光', line:'意式浓缩味 · 街角咖啡液',
+    tip:'一口浓缩，一口提拉米苏', colors:['#f99b61','#c24e2e','#892817'], ink:'#fff3d4'},
+  {name:'低因挂耳', pack:'decaf', scene:'patio', title:'黄昏手冲', line:'精品低因挂耳咖啡',
+    tip:'挂好滤袋，画圈缓缓注水', colors:['#579789','#22665f','#113d41'], ink:'#fff3d4'}
+];
+const tau = 2*Math.PI, sector = tau/3;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let h, scale, cy, phase = 'loading', angle = 0, drag = null, turn, revealed, pick = -1;
+let audio, enabled = false;
+const setPhase = p => { stage.dataset.phase = phase = p; };
+function resize(){
+  const box = document.body.getBoundingClientRect(), css = getComputedStyle(document.body);
+  const availH = box.height-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom);
+  const width = Math.min(box.width-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight), availH*0.70);
+  const height = Math.min(availH, width*2.25);
+  stage.style.width = width+'px'; stage.style.height = height+'px';
+  const density = Math.min(3,devicePixelRatio || 1);
+  canvas.width = Math.round(width*density); canvas.height = Math.round(height*density);
+  h = 360*height/width; cy = h*.507; scale = Math.min(1,h/608);
+  ctx.setTransform(canvas.width/360,0,0,canvas.height/h,0,0);
+}
+function tone(hz, duration, gain, delay=0){
+  if (!enabled) return;
+  const start = audio.currentTime+delay, osc = audio.createOscillator(), volume = audio.createGain();
+  osc.frequency.value = hz;
+  volume.gain.setValueAtTime(gain,start);
+  volume.gain.exponentialRampToValueAtTime(.0001,start+duration);
+  osc.connect(volume).connect(audio.destination);
+  osc.start(start); osc.stop(start+duration);
+}
+sound.onclick = () => {
+  audio ??= new AudioContext();
+  audio.resume();
+  enabled = !enabled;
+  sound.setAttribute('aria-pressed', String(enabled));
+  tone(660,.18,.08);
+};
+function colors(gradient, stops){
+  stops.forEach((color,i) => gradient.addColorStop(i/(stops.length-1),color));
+  return gradient;
+}
+function circle(x,y,r,fill,outline,line=1){
+  ctx.beginPath();ctx.arc(x,y,r,0,tau);
+  if(fill){ctx.fillStyle=fill;ctx.fill()}
+  if(outline){ctx.strokeStyle=outline;ctx.lineWidth=line;ctx.stroke()}
+}
+function brass(radius){
+  return colors(ctx.createLinearGradient(-radius,-radius,radius,radius),
+    ['#a64c18','#ffda84','#fff7c4','#ce7426','#ffda80','#8e4014','#fff2ad']);
+}
+function star(x,y,r,alpha=1){
+  ctx.save();ctx.globalAlpha*=alpha;ctx.translate(x,y);ctx.scale(r,r*1.27);
+  ctx.fillStyle='#fff2b4';ctx.beginPath();ctx.moveTo(0,-1);
+  for(let i=0;i<4;i++){
+    ctx.quadraticCurveTo(.075,-.08,1,0);ctx.rotate(tau/4);
+  }
+  ctx.fill();ctx.restore();
+}
+function product(key,x,y,height,tilt=0){
+  const img=photos[key], w=height*img.width/img.height;
+  ctx.save();ctx.translate(x,y);ctx.rotate(tilt);
+  ctx.shadowColor='#23070192';ctx.shadowBlur=height*.14;ctx.shadowOffsetY=height*.075;
+  ctx.drawImage(img,-w/2,-height/2,w,height);ctx.restore();
+}
+function atmosphere(t){
+  const bob = reduced ? 0 : Math.sin(t*.0016);
+  for(const [x,y,s,a] of [[12,.24,32,-1.36],[321,.177,15,.3],[352,.758,34,-1.7],[35,.798,19,.1],[11,.945,42,1],[307,.98,20,-1.4]]){
+    product('bean',x,h*y+3*bob,s,a+.09*bob);
+  }
+  for(let i=1;i<=48;i++){
+    const x=180+Math.sin(i*8.7)*178;
+    const y=h*(.14+((i*.618+(reduced?0:t*.000025))%1)*.74);
+    circle(x,y,(i%4)*.41+.3,'#ffc16c51');
+  }
+  for(const [x,y,s] of [[45,.12,6],[309,.129,7],[44,.297,4],[318,.704,6],[39,.726,5],[329,.858,4]]){
+    star(x,y*h,s*(1+.25*bob));
+  }
+}
+function face(t){
+  const rim=brass(164);
+  ctx.save();
+  ctx.shadowColor='#1f0603cc';ctx.shadowBlur=25;ctx.shadowOffsetY=10;
+  circle(0,4,164,'#8e4014','#441407',2);ctx.restore();
+  circle(0,0,165,rim);circle(0,0,161,'#743211','#803715');
+  circle(0,0,158,null,'#d68033');circle(0,0,148,rim);
+  ctx.save();ctx.rotate(angle);
+  for(let i=0;i<36;i++){
+    const light = reduced ? 1 : .67+.33*Math.cos(t*.004+i*.7);
+    ctx.save();ctx.globalAlpha=light;
+    circle(0,-153,3.2,'#ffbd4b');circle(0,-153,2.35,'#fff8cc');ctx.restore();
+    ctx.rotate(tau/36);
+  }
+  for(const b of blends){
+    const start=-Math.PI/2-sector/2, end=start+sector;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,144,start,end);ctx.closePath();
+    ctx.fillStyle=colors(ctx.createRadialGradient(0,0,20,0,0,149),b.colors);ctx.fill();
+    ctx.strokeStyle='#ffdc8c';ctx.lineWidth=2;ctx.stroke();
+    ctx.save();ctx.clip();
+    for(let i=0;i<18;i++){
+      ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,144,start+i*sector/18,start+(i+.46)*sector/18);
+      ctx.fillStyle='#fff6cd16';ctx.fill();
+    }
+    circle(0,0,139,null,'#ffebadab',.85);ctx.restore();ctx.rotate(sector);
+  }
+  ctx.restore();
+  blends.forEach((b,i)=>{
+    const a=angle+i*sector, x=87*Math.sin(a), y=-87*Math.cos(a);
+    const top=Math.cos(a)>.7;
+    product(b.pack,x,y-10, b.pack==='decaf'?62:68, i===1?.075:-.075);
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font='900 14px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+    ctx.fillStyle=b.ink;ctx.fillText(b.name,x,y+(top?37:39));
+  });
+  // Fixed porcelain cup at the axis, with gently rising steam.
+  circle(0,2,32,'#5c2413');circle(0,0,32,brass(32));circle(0,0,28,'#4d1709');
+  circle(0,0,25,null,'#bb682f');
+  ctx.lineCap='round';ctx.strokeStyle='#ffe2a4';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(8,0);ctx.bezierCurveTo(20,-4,17,8,8,7);ctx.stroke();
+  ctx.fillStyle='#ffe2a4';ctx.beginPath();ctx.moveTo(-12,-2);ctx.lineTo(10,-2);
+  ctx.quadraticCurveTo(10,10,3,10);ctx.lineTo(-5,10);ctx.quadraticCurveTo(-12,10,-12,-2);ctx.fill();
+  ctx.beginPath();ctx.moveTo(-13,13);ctx.lineTo(12,13);ctx.stroke();
+  ctx.lineWidth=1.35;
+  for(let i=-1;i<=1;i++){
+    const x=i*5-1, end=-14+Math.abs(i)*2+(reduced?0:Math.sin(t*.004+i));
+    ctx.beginPath();ctx.moveTo(x,-6);ctx.bezierCurveTo(x+3,-9,x-3,-10,x,end);ctx.stroke();
+  }
+  ctx.save();ctx.translate(0,-160);
+  ctx.rotate(phase==='spinning'?.1*Math.sin(angle*36):0);
+  ctx.beginPath();ctx.moveTo(0,27);ctx.lineTo(-13,-1);ctx.arc(0,-1,13,Math.PI,tau);ctx.closePath();
+  ctx.fillStyle=brass(15);ctx.fill();ctx.strokeStyle='#7e3216';ctx.lineWidth=1.6;ctx.stroke();
+  circle(0,-1,7,'#ab3817','#ffedaa',1.4);circle(-2,-3,2,'#ffe2a7');ctx.restore();
+  star(-125,-104,9);star(125,104,6);
+}
+function arch(){
+  ctx.beginPath();ctx.arc(0,-25,136,Math.PI,tau);
+  ctx.lineTo(136,103);ctx.quadraticCurveTo(136,124,115,124);
+  ctx.lineTo(-115,124);ctx.quadraticCurveTo(-136,124,-136,103);ctx.closePath();
+}
+function result(t){
+  const b=blends[pick], age=reduced?1500:t-revealed, p=Math.min(1,age/480);
+  ctx.save();ctx.scale(.8+.2*(1-(1-p)**3),.8+.2*(1-(1-p)**3));
+  arch();ctx.fillStyle='#341008';ctx.fill();ctx.strokeStyle=brass(154);ctx.lineWidth=10;ctx.stroke();
+  ctx.save();ctx.clip();
+  const im=photos[b.scene], w=300*im.width/im.height;
+  ctx.drawImage(im,-w/2,-165,w,300);
+  ctx.fillStyle=colors(ctx.createLinearGradient(0,52,0,124),['#36130600','#23070399']);
+  ctx.fillRect(-136,52,272,72);
+  ctx.restore();arch();ctx.strokeStyle='#fff0bd';ctx.lineWidth=1.25;ctx.stroke();
+  if(pick!==2) product(b.pack,-83,40+30*(1-p),158,-.09);
+  else {
+    ctx.save();
+    ctx.translate(73,-10);
+    for(let i=-1;i<=1;i++){
+      const f=(age*.00046+i*.31+1)%1;
+      ctx.strokeStyle=`rgba(255,247,205,${.45*Math.sin(f*Math.PI)})`;
+      const x=i*12, y=-f*43;
+      ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);
+      ctx.bezierCurveTo(x+18,y-12,x-14,y-18,x,y-34);ctx.stroke();
+    }
+    ctx.restore();
+  }
+  for(let i=0;i<25;i++){
+    const a=i*tau/25, r=75+145*Math.min(age/940,1);
+    star(r*Math.cos(a),r*Math.sin(a),4+i%6,Math.max(0,1-age/980));
+  }
+  for(let i=0;i<10;i++){
+    const f=(age*.00045+i*.27)%1;
+    star((i%2?1:-1)*(130+21*Math.sin(i)),96-f*214,4+i%4,Math.sin(f*Math.PI));
+  }
+  ctx.translate(0,131);
+  ctx.beginPath();ctx.roundRect(-98,-22,196,44,24);
+  ctx.fillStyle='#471911';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=brass(80);ctx.stroke();
+  ctx.font='bold 19px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffe6aa';ctx.fillText(b.name,0,0);
+  star(-72,0,5);star(72,0,5);ctx.restore();
+}
+function spin(direction=1){
+  if(phase!=='ready')return;
+  // Draw without replacement so each round of three plays covers all blends.
+  if(!bag.length)bag=[0,1,2];
+  const index=bag.splice(Math.floor(Math.random()*bag.length),1)[0];
+  const delta=(((-index*sector-angle)*direction)%tau+tau)%tau;
+  turn={start:performance.now(),duration:reduced?220:2100,from:angle,
+    distance:(tau*3+delta)*direction,index};
+  setPhase('spinning');action.disabled=true;$('verb').textContent='寻味中';
+  $('hint').textContent='看金色指针停在哪一格';
+  canvas.setAttribute('aria-disabled','true');
+}
+let bag=[];
+function finish(now){
+  pick=turn.index;angle=-pick*sector;revealed=now;setPhase('result');
+  const b=blends[pick];
+  $('title').textContent=b.title;$('line').textContent=b.line;
+  $('verb').textContent='再玩一次';$('hint').textContent=b.tip;action.disabled=false;
+  canvas.setAttribute('aria-label',b.name+'，'+b.tip);
+  [523,659,784,1046].forEach((f,i)=>tone(f,.5,.07,i*.085));
+}
+function replay(){
+  setPhase('ready');angle=0;pick=-1;
+  $('title').textContent='咖啡风味转盘';$('line').textContent='三款拼配 · 今天喝哪一杯？';
+  $('verb').textContent='转一转';$('hint').textContent='也可以用手指轻拨转盘';
+  canvas.setAttribute('aria-disabled','false');
+  canvas.setAttribute('aria-label','轻拨或点击转盘，也可按回车键转动');
+}
+function frame(now){
+  if(phase==='spinning'){
+    const p=Math.min(1,Math.max(0,(now-turn.start)/turn.duration));
+    const next=turn.from+turn.distance*(1-(1-p)**3);
+    if(Math.floor(next*18/tau)!==Math.floor(angle*18/tau))tone(1200-p*500,.036,.048);
+    angle=next;
+    if(p===1)finish(now);
+  }
+  ctx.clearRect(0,0,360,h);atmosphere(now);ctx.save();ctx.translate(180,cy);ctx.scale(scale,scale);
+  if(phase==='result') result(now); else face(now);
+  ctx.restore();requestAnimationFrame(frame);
+}
+function relative(e){
+  const box=canvas.getBoundingClientRect();
+  const x=(e.clientX-box.left)*360/box.width-180,y=(e.clientY-box.top)*h/box.height-cy;
+  return {distance:Math.hypot(x,y)/scale,a:Math.atan2(y,x)};
+}
+canvas.onpointerdown=e=>{
+  const pt=relative(e);
+  if(phase!=='ready'||drag||e.button!==0||pt.distance>166)return;
+  canvas.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,a:pt.a,offset:0};
+};
+canvas.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return;
+  const pt=relative(e);
+  if(pt.distance<20)return;
+  const diff=pt.a-drag.a;
+  drag.offset+=Math.atan2(Math.sin(diff),Math.cos(diff));drag.a=pt.a;
+  angle=drag.offset;
+};
+canvas.onpointerup=e=>{
+  if(drag?.id!==e.pointerId)return;
+  const direction=drag.offset<-.06?-1:1;drag=null;spin(direction);
+};
+canvas.onlostpointercapture=()=>{if(drag){drag=null;angle=0}};
+canvas.onkeydown=e=>{if(!drag&&(e.key==='Enter'||e.key===' ')){e.preventDefault();spin()}};
+action.onclick=()=>{if(!drag){if(phase==='result')replay();else spin()}};
+window.addEventListener('resize',resize);
+Promise.all(Object.entries(photos).map(async ([key,data])=>{
+  const img=new Image();img.src='data:image/webp;base64,'+data;
+  await img.decode();photos[key]=img;
+})).then(()=>{
+  resize();setPhase('ready');action.disabled=false;requestAnimationFrame(frame);
+});
+</script>
+</html>

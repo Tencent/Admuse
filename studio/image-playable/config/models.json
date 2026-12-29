@@ -1,0 +1,49 @@
+{
+  "roles": {
+    "agent": {
+      "label": "主 Agent（LLM）",
+      "description": "负责理解需求、调用工具、组织最终回复的对话模型（默认腾讯云 TokenHub hy4；auto 自动在 hy4 与 hy4-flash 间路由）",
+      "models": [
+        "hy4",
+        "auto",
+        "hy4-flash",
+        "glm-5.4",
+        "deepseek-v4-pro",
+        "deepseek-v4.1-flash",
+        "kimi-k3.1-pro",
+        "minimax-m4"
+      ],
+      "default": "hy4"
+    },
+    "image": {
+      "label": "生图",
+      "description": "skill 生成与编辑图片时使用的图像模型（支持 TokenHub 多参考图生图及 OpenAI 兼容回退）",
+      "models": [
+        "hy-image-v3.5-preview",
+        "hidream-image-o1-1.5",
+        "seedream-image-v5.5",
+        "minimax-image-h3"
+      ],
+      "default": "hy-image-v3.5-preview"
+    },
+    "video": {
+      "label": "生视频",
+      "description": "视频生成能力暂未启用（预留扩展位）",
+      "models": [],
+      "default": ""
+    },
+    "vision": {
+      "label": "多模态理解",
+      "description": "视觉分析（参考图/商品图理解）使用的多模态模型（默认 hy4 原生多模态，免额外开通）",
+      "models": [
+        "hy4",
+        "hy-vision-2.0-instruct",
+        "glm-5.4",
+        "kimi-k3.1-pro",
+        "deepseek-v4.1-flash"
+      ],
+      "default": "hy4"
+    }
+  },
+  "confirm_before_use": true
+}

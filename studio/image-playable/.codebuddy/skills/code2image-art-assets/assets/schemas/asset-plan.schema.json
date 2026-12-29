@@ -1,0 +1,425 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "code2image-art-assets/asset-plan.schema.v3.json",
+ "title": "Playable asset plan 3.0",
+ "description": "Only fields the runtime consumes. Anything not listed here has no effect on output.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema_version",
+  "run_id",
+  "references",
+  "assets",
+  "budget"
+ ],
+ "properties": {
+  "schema_version": {
+   "const": "3.0"
+  },
+  "run_id": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+  },
+  "references": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 32,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "file",
+     "analysis",
+     "license"
+    ],
+    "properties": {
+     "id": {
+      "$ref": "#/$defs/key"
+     },
+     "file": {
+      "type": "string",
+      "minLength": 1
+     },
+     "analysis": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8000,
+      "description": "Visual description pasted into every image-model prompt that cites this reference."
+     },
+     "license": {
+      "enum": [
+       "user_owned",
+       "licensed"
+      ],
+      "default": "user_owned"
+     },
+     "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     }
+    }
+   }
+  },
+  "style": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "preset": {
+     "enum": [
+      "flat",
+      "soft_casual",
+      "outlined"
+     ]
+    },
+    "palette": {
+     "type": "object"
+    },
+    "tokens": {
+     "type": "object"
+    },
+    "description": {
+     "type": "string",
+     "maxLength": 8000,
+     "description": "Shared visual direction injected into image-model sheet prompts."
+    }
+   }
+  },
+  "target": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "atlas": {
+     "type": "boolean"
+    },
+    "atlas_max_size": {
+     "type": "integer",
+     "minimum": 256,
+     "maximum": 4096
+    },
+    "max_triangles": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100000
+    }
+   }
+  },
+  "budget": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "max_assets",
+    "max_model_calls",
+    "max_delivery_bytes"
+   ],
+   "properties": {
+    "max_assets": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2000
+    },
+    "max_model_calls": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "max_delivery_bytes": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "max_wall_seconds": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   }
+  },
+  "execution": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "code_workers": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 8
+    },
+    "sheet_capacity": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9
+    },
+    "sheet_size": {
+     "$ref": "#/$defs/size"
+    }
+   }
+  },
+  "image_model": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "model": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Model name recorded in provenance; verify rejects image_model assets without it."
+    },
+    "sheet_size": {
+     "$ref": "#/$defs/size",
+     "description": "Provider's real return size, written back after the first sheet so later plans stop asking for an unsupported size."
+    }
+   }
+  },
+  "assets": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 1000,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "key",
+     "type",
+     "size"
+    ],
+    "properties": {
+     "key": {
+      "$ref": "#/$defs/key"
+     },
+     "type": {
+      "enum": [
+       "sprite",
+       "ui",
+       "background",
+       "model"
+      ]
+     },
+     "size": {
+      "$ref": "#/$defs/size"
+     },
+     "chain": {
+      "enum": [
+       "auto",
+       "code2image",
+       "image_model",
+       "model_3d"
+      ],
+      "default": "auto",
+      "description": "auto picks model_3d for type=model with code.model, code2image when code is present, else image_model."
+     },
+     "facing": {
+      "enum": [
+       "up",
+       "up_right",
+       "right",
+       "down_right",
+       "down",
+       "down_left",
+       "left",
+       "up_left",
+       "front",
+       "isometric"
+      ],
+      "description": "Declared facing direction of the subject. Recorded in the manifest and stated in the sheet prompt so downstream can rely on it instead of guessing from pixels."
+     },
+     "purpose": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "What downstream does with this file (full button, textless base, text plate, tintable FX...). Shown on the contact sheet and in the review skeleton so visual review judges intent, not decoration."
+     },
+     "pivot": {
+      "$ref": "#/$defs/pivot"
+     },
+     "states": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {
+       "$ref": "#/$defs/key"
+      }
+     },
+     "reference_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+       "$ref": "#/$defs/key"
+      }
+     },
+     "code": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "template": {
+        "type": "string"
+       },
+       "params": {
+        "type": "object"
+       },
+       "svg": {
+        "type": "string",
+        "maxLength": 100000
+       },
+       "model": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "recipe": {
+          "enum": [
+           "treasure_chest",
+           "bottle",
+           "gem",
+           "parts"
+          ]
+         },
+         "geometry": {
+          "type": "object",
+          "description": "Recipe geometry. For recipe=parts, `bevel` (0-0.5) and `smooth` (bool) are applied to every part unless the part overrides them."
+         },
+         "parts": {
+          "type": "array",
+          "maxItems": 64,
+          "description": "Up to 64 box/sphere/cylinder primitives. Each part may set bevel, bevel_segments, smooth, metallic and roughness to control how rounded and how glossy it renders.",
+          "items": {
+           "type": "object",
+           "properties": {
+            "name": {
+             "type": "string"
+            },
+            "type": {
+             "enum": [
+              "box",
+              "sphere",
+              "cylinder"
+             ]
+            },
+            "size": {
+             "type": "array",
+             "minItems": 3,
+             "maxItems": 3
+            },
+            "radius": {
+             "type": "number"
+            },
+            "depth": {
+             "type": "number"
+            },
+            "position": {
+             "type": "array",
+             "minItems": 3,
+             "maxItems": 3
+            },
+            "rotation": {
+             "type": "array",
+             "minItems": 3,
+             "maxItems": 3
+            },
+            "color": {
+             "type": "array",
+             "minItems": 3,
+             "maxItems": 3
+            },
+            "vertices": {
+             "type": "integer"
+            },
+            "bevel": {
+             "type": "number",
+             "minimum": 0,
+             "maximum": 0.5,
+             "description": "Edge rounding width in metres; 0 keeps a hard box."
+            },
+            "bevel_segments": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 6
+            },
+            "smooth": {
+             "type": "boolean",
+             "description": "Smooth shading for curved faces."
+            },
+            "metallic": {
+             "type": "number",
+             "minimum": 0,
+             "maximum": 1
+            },
+            "roughness": {
+             "type": "number",
+             "minimum": 0,
+             "maximum": 1
+            }
+           },
+           "additionalProperties": false
+          }
+         },
+         "views": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+           "enum": [
+            "front",
+            "side",
+            "back",
+            "three_quarter"
+           ]
+          }
+         },
+         "samples": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64,
+          "description": "Cycles CPU samples per preview render; each extra sample costs render time."
+         }
+        }
+       }
+      }
+     },
+     "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "prompt"
+      ],
+      "properties": {
+       "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 8000,
+        "description": "Body of this asset's slot in the sheet prompt."
+       },
+       "sheet_group": {
+        "type": "string",
+        "maxLength": 64,
+        "description": "Assets sharing a group share one sheet."
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "$defs": {
+  "key": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9_]{0,47}$"
+  },
+  "size": {
+   "type": "array",
+   "minItems": 2,
+   "maxItems": 2,
+   "items": {
+    "type": "integer",
+    "minimum": 8,
+    "maximum": 4096
+   }
+  },
+  "pivot": {
+   "type": "array",
+   "minItems": 2,
+   "maxItems": 2,
+   "items": {
+    "type": "number",
+    "minimum": 0,
+    "maximum": 1
+   }
+  }
+ }
+}

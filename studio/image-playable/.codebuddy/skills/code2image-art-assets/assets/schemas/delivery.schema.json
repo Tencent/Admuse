@@ -1,0 +1,21 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema", "title":"Playable asset delivery 3.0", "type":"object",
+ "required":["schema_version","run_id","plan_digest","assets","status"],
+ "properties":{
+  "schema_version":{"const":"3.0"}, "run_id":{"type":"string"},"plan_digest":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+  "status":{"enum":["candidate","technical_pass","approved"]}, "generator":{"type":"string"},"bundle_digest":{"type":"string"},
+  "assets":{"type":"array","minItems":1,"items":{"type":"object","required":["key","id","state","type","file","sha256","bytes","source","provenance"],"properties":{
+   "key":{"type":"string","pattern":"^[a-z][a-z0-9_]{0,99}$"},"id":{"type":"string"},"state":{"type":"string"},"type":{"enum":["sprite","ui","background","model"]},
+   "file":{"type":"string","pattern":"^(images|models)/[a-z0-9_]+[.](png|glb)$"},"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},"bytes":{"type":"integer","minimum":1},
+   "source":{"enum":["code_render","image_model","mixed"]},"provenance":{"type":"object"},
+   "logical_size":{"type":"array","minItems":2,"maxItems":2},"pixel_size":{"type":"array","minItems":2,"maxItems":2},"pivot":{"type":"array","minItems":2,"maxItems":2},
+   "alpha_bbox":{"type":["array","null"]},"trim_offset":{"type":"array"},"source_size":{"type":"array"},"background_mode":{"enum":["transparent","opaque"]},
+   "model":{"type":"object"},"atlas":{"type":"object"},
+   "preview":{"type":["string","null"],"description":"Relative path to the Blender preview render used in the contact sheet."},
+   "previews":{"type":"object","description":"View name to relative preview PNG path."}
+  },"allOf":[
+   {"if":{"properties":{"type":{"const":"model"}}},"then":{"required":["model"],"properties":{"file":{"pattern":"^models/.*[.]glb$"}}},"else":{"required":["logical_size","pixel_size","pivot","alpha_bbox","trim_offset","source_size","background_mode"],"properties":{"file":{"pattern":"^images/.*[.]png$"}}}}
+  ]}}
+ },
+ "gltf_loader":{"type":["object","null"],"description":"Vendored GLTFLoader shipped for bundles that contain a GLB."}
+}

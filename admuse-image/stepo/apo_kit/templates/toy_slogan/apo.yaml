@@ -1,0 +1,108 @@
+# 玩具任务：给商品写一句广告语。管线是一个确定性的假模型，默认 mock 大模型，离线就能跑完整一轮 APO。
+#   apo-kit check && apo-kit loop --rounds 2 && apo-kit status
+# 想换成真模型审查 / 优化：在 .env 里设 APO_LLM_BACKEND=openai 和网关地址。
+
+project:
+  name: toy_slogan
+  workspace: ./workspace
+  state: ./state
+
+task_prompts:
+  task: ./task/task_description.md
+  pipeline: ./task/pipeline.md
+  metrics: ./task/metrics.md
+  constraints: ./task/constraints.md
+  review_focus: ./task/review_focus.md
+  reviewer_rules: ./task/reviewer_rules.md
+  cluster_rules: ./task/cluster_rules.md
+  optimizer_rules: ./task/optimizer_rules.md
+  judge_rules: ./task/judge_rules.md
+  verifier_rules: ./task/verifier_rules.md
+  prune_system_rules: ./task/prune_system_rules.md
+  prune_refine_step1: ./task/prune_refine_step1.md
+  prune_refine_step3: ./task/prune_refine_step3.md
+
+target:
+  versions_dir: ./prompts
+  baseline_version: v0
+  files: [prompt.md]
+  invariants:
+    - file: prompt.md
+      must_contain: ["广告语"]
+
+dataset:
+  splits:
+    pilot: ./data/splits/pilot.txt
+    full: ./data/splits/full.txt
+
+runner:
+  type: python
+  target: plugins/runner.py:run
+  output_dir: "{workspace}/runs/{run_id}/pipeline"
+
+metrics:
+  - id: quality
+    title: 文案全过率
+    role: primary
+    evaluator: quality
+    dimensions: [short, has_point]
+    review: full
+  - id: no_absolute
+    title: 无绝对化用语
+    role: guardrail
+    evaluator: no_absolute
+    review: units
+    pilot_max_drop_pp: 15
+    veto_below: 0.8
+  - id: generated
+    title: 有产出
+    role: guardrail
+    evaluator: generated
+    review: brief
+    veto_below: 0.9
+
+evaluators:
+  quality:
+    type: python
+    target: plugins/evaluators.py:quality
+  no_absolute:
+    type: python
+    target: plugins/evaluators.py:no_absolute
+  generated:
+    type: jsonl
+    path: "{run_dir}/results.jsonl"
+    case_id: case_id
+    pass: {expr: status, equals: success}
+
+trajectory:
+  spec: ./trajectory.yaml
+
+llm:
+  backend: ${APO_LLM_BACKEND:-mock}
+  base_url: ${APO_LLM_BASE_URL:-}
+  api_key: ${APO_LLM_API_KEY:-}
+  model: ${APO_LLM_MODEL:-gpt-4o}
+
+review:
+  workers: 4
+  max_images: 0
+
+cluster: {}
+
+optimizer:
+  backend: llm
+  version_name: "apo_r{round}_{slug}"
+  lessons_tail: 10
+
+experience:
+  schema: ./task/experience.yaml          # 改造预期 + 历史经验的字段（同一文件）
+
+verifier:                                 # 校验员：每刀判决后整节重写 state/lessons.md 的这一刀
+  backend: llm
+
+parent:                                   # 选基准：下一刀从「出厂 + 历次 KEEP」里选 parent
+  select: agent                           # agent | best | champion
+
+gate:
+  pilot: {split: pilot, enabled: true}    # 玩具用来演示闸口；正式第一阶段请 enabled: false
+  full: {split: full, repeats: 2}

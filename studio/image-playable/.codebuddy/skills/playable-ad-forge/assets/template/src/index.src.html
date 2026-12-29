@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <!-- network:head -->
+    <title>GAME NAME</title>
+    <style>
+      :root {
+        --sat: env(safe-area-inset-top);
+        --sab: env(safe-area-inset-bottom);
+        --sal: env(safe-area-inset-left);
+        --sar: env(safe-area-inset-right);
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #5ec8ff;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      canvas {
+        display: block;
+        touch-action: none;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <script>
+      // Everything the runtime needs. Each double-brace asset token is replaced by a data URI of assets/web/<name> at build time.
+      window.GAME_CFG = {
+        // Copy verified intake.store_links here. Leave a missing OS link empty.
+        // Web/MRAID use these URLs; Google Ads resolves ExitApi using the promoted app.
+        store: {
+          ios: "",
+          android: "",
+        },
+        font: "HudFont",
+        fontData: "{{font.woff2}}",
+        ink: "#13244d",
+        clearColor: "#5ec8ff",
+        // The entire visible canvas can unlock sound; only accepted input starts play.
+        audioUnlock: "viewport",
+        // For a new recording replica set reconstruction: true, reconstructionContract: 2,
+        // and configure designAspect, background and downloadCard (see reconstruction.md).
+        // Defaults: 30s active play / 3 successes / 3 real failures. Keep network exit defaults.
+        // English default. es/pt/zh are selectable explicitly; add full dictionaries for optional markets.
+        // CTA must stay platform-agnostic (never name App Store, Google Play, iOS or Android).
+        i18n: {
+          en: {
+            cta: "DOWNLOAD NOW",
+            hook: "POP {goal} IN {sec}S!",
+            payoff: "MEGA POP!",
+            winTitle: "GOAL REACHED!",
+            winSub: "{score} popped",
+            timeoutTitle: "TIME OUT!",
+            failsTitle: "SO CLOSE!",
+            closeTitle: "SO CLOSE!",
+            tryTitle: "NICE TRY!",
+            leftSub: "{left} to go!",
+            idleTitle: "CAN YOU POP {goal}?",
+            idleTag: "Tap to pop them all",
+            statPopped: "POPPED",
+            statGoal: "GOAL",
+          },
+          es: {
+            cta: "DESCARGAR AHORA",
+            hook: "¡EXPLOTA {goal} EN {sec}S!",
+            payoff: "¡MEGA BOOM!",
+            winTitle: "¡META LOGRADA!",
+            winSub: "{score} explotados",
+            timeoutTitle: "¡TIEMPO!",
+            failsTitle: "¡CASI LO LOGRAS!",
+            closeTitle: "¡CASI LO LOGRAS!",
+            tryTitle: "¡BUEN INTENTO!",
+            leftSub: "¡Faltan {left}!",
+            idleTitle: "¿PUEDES CON {goal}?",
+            idleTag: "Toca para explotarlos",
+            statPopped: "LOGRADOS",
+            statGoal: "META",
+          },
+          pt: {
+            cta: "DESCARREGAR AGORA",
+            hook: "REBENTA {goal} EM {sec} S!",
+            payoff: "MEGA BOOM!",
+            winTitle: "META ALCANÇADA!",
+            winSub: "{score} rebentados",
+            timeoutTitle: "TEMPO ESGOTADO!",
+            failsTitle: "QUASE LÁ!",
+            closeTitle: "QUASE LÁ!",
+            tryTitle: "BOA TENTATIVA!",
+            leftSub: "Faltam {left}!",
+            idleTitle: "CONSEGUES REBENTAR {goal}?",
+            idleTag: "Toca para rebentar as bolhas",
+            statPopped: "FEITOS",
+            statGoal: "META",
+          },
+          zh: {
+            cta: "立即下载",
+            hook: "{sec}秒内消除 {goal} 个!",
+            payoff: "超级连击!",
+            winTitle: "挑战成功!",
+            winSub: "已消除 {score} 个",
+            timeoutTitle: "试玩结束!",
+            failsTitle: "差一点就成功!",
+            closeTitle: "差一点就成功!",
+            tryTitle: "不错的尝试!",
+            leftSub: "还差 {left} 个!",
+            idleTitle: "能消除 {goal} 个吗?",
+            idleTag: "点击泡泡全部消除",
+            statPopped: "已消除",
+            statGoal: "目标",
+          },
+        },
+        logo: "logo",
+        background: "bg", // Sample art; the project chooses a full-bleed treatment.
+        // Select this project's soundtrack and cues before setting music and sounds.
+        soundGap: 0.3, // no sound repeats faster than about 3 times a second (skill runtime)
+        images: {
+          bg: "{{bg.webp}}",
+          logo: "{{logo.webp}}",
+          piece: "{{piece.webp}}",
+          star: "{{star.webp}}",
+          hero: "{{hero.webp}}",
+          coin: "{{coin.webp}}",
+        },
+        sounds: {},
+      };
+    </script>
+    <!-- include: runtime/runtime.js -->
+    <!-- include: src/game.js -->
+  </body>
+</html>
