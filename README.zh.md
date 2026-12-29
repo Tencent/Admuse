@@ -24,7 +24,7 @@
 <tr>
 <td width="100%" valign="top">
   <h2><a href="admuse-playable/README.zh.md">AdMuse Playable →</a></h2>
-  <p>从文字、录屏、商店链接或已有 HTML 出发，打开 33 份可操作的试玩。<a href="admuse-playable/README.zh.md#零创">零创</a> · <a href="admuse-playable/README.zh.md#试玩衍生">试玩衍生</a> · <a href="admuse-playable/README.zh.md#商品互动">商品互动</a></p>
+  <p>从文字、录屏、商店链接或已有 HTML 出发，打开 33 份可操作的试玩。<a href="admuse-playable/README.zh.md#零创">零创</a> · <a href="admuse-playable/README.zh.md#试玩衍生">试玩衍生</a> · <a href="admuse-playable/README.zh.md#商品互动">商品互动</a> · <a href="https://arxiv.org/abs/2612.42888">技术报告</a></p>
   <p align="center"><a href="admuse-playable/README.zh.md"><img src="assets/playable/cover.webp" width="100%" alt="妙妙和四款试玩：零食寻宝、雪山三消、霓虹夜场和弹射足球"></a></p>
 </td>
 </tr>

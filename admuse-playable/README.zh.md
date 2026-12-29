@@ -4,7 +4,11 @@
 
 <p align="center">点一下，三颗樱桃消失。拉一下，足球飞进球门。</p>
 
-<p align="center"><a href="#零创">零创</a> · <a href="#试玩衍生">试玩衍生</a> · <a href="#商品互动">商品互动</a> · <a href="#快速开始">快速开始</a> · <a href="#离线验收">离线验收</a></p>
+<p align="center">
+  <a href="https://arxiv.org/abs/2612.42888"><img height="20" alt="arXiv:2612.42888" src="https://img.shields.io/badge/arXiv-2612.42888-B31B1B?style=flat-square&amp;logo=arxiv&amp;logoColor=white"></a>
+</p>
+
+<p align="center"><a href="#零创">零创</a> · <a href="#试玩衍生">试玩衍生</a> · <a href="#商品互动">商品互动</a> · <a href="#快速开始">快速开始</a> · <a href="#离线验收">离线验收</a> · <a href="https://arxiv.org/pdf/2612.42888">技术报告（PDF）</a></p>
 
 <p align="center"><a href="../assets/playable/index.html"><img src="../assets/playable/cover.webp" width="853" alt="妙妙和四款试玩：零食寻宝、雪山三消、霓虹夜场和弹射足球"></a></p>
 

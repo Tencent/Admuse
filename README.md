@@ -24,7 +24,7 @@
 <tr>
 <td width="100%" valign="top">
   <h2><a href="admuse-playable/README.md">AdMuse Playable →</a></h2>
-  <p>Play 33 HTML builds from briefs, clips, store pages and existing playables. <a href="admuse-playable/README.md#from-scratch">From scratch</a> · <a href="admuse-playable/README.md#playable-to-playable">Playable to playable</a> · <a href="admuse-playable/README.md#interactive-products">Interactive products</a></p>
+  <p>Play 33 HTML builds from briefs, clips, store pages and existing playables. <a href="admuse-playable/README.md#from-scratch">From scratch</a> · <a href="admuse-playable/README.md#playable-to-playable">Playable to playable</a> · <a href="admuse-playable/README.md#interactive-products">Interactive products</a> · <a href="https://arxiv.org/abs/2612.42888">Technical report</a></p>
   <p align="center"><a href="admuse-playable/README.md"><img src="assets/playable/cover.webp" width="100%" alt="Miaomiao with Snack hunt, Alpine triples, Neon strike and Flick football"></a></p>
 </td>
 </tr>

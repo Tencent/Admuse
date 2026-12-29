@@ -4,7 +4,11 @@
 
 <p align="center">Tap to clear three cherries. Pull back to score a goal.</p>
 
-<p align="center"><a href="#from-scratch">From scratch</a> · <a href="#playable-to-playable">Playable to playable</a> · <a href="#interactive-products">Interactive products</a> · <a href="#quickstart">Quickstart</a> · <a href="#offline-checks">Offline checks</a></p>
+<p align="center">
+  <a href="https://arxiv.org/abs/2612.42888"><img height="20" alt="arXiv:2612.42888" src="https://img.shields.io/badge/arXiv-2612.42888-B31B1B?style=flat-square&amp;logo=arxiv&amp;logoColor=white"></a>
+</p>
+
+<p align="center"><a href="#from-scratch">From scratch</a> · <a href="#playable-to-playable">Playable to playable</a> · <a href="#interactive-products">Interactive products</a> · <a href="#quickstart">Quickstart</a> · <a href="#offline-checks">Offline checks</a> · <a href="https://arxiv.org/pdf/2612.42888">Technical report (PDF)</a></p>
 
 <p align="center"><a href="../assets/playable/index.html"><img src="../assets/playable/cover.webp" width="853" alt="Miaomiao with Snack hunt, Alpine triples, Neon strike and Flick football"></a></p>
 
