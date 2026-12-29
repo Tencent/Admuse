@@ -12,16 +12,14 @@
 // 官网里的用法（src/components/Workflow.tsx）：import { mountWorkflow } from '/Admuse/workflow/main.js';
 //   const handle = await mountWorkflow(根元素, { lang });   handle.setLang('en'); handle.setFilm({ video, name, nameEn })
 // 根元素里要有 .wf-stage（里面放 canvas.wf-scene）和 ol.wf-parts；卡片和清单由这里生成。.wf-phase、.wf-detail、.wf-counter（读数）可有可无，官网不放。
-// three 走页面的 importmap（和首屏的妙妙鹅共用一份）。页面里只挂一次。
+// three 走页面的 importmap；各画布独立运行，共享首屏的妙妙鹅资源。
 // 文案（中英）都在下面的 STEPS / CARD_INFO / EX / INFO 和 work() 里的旁白。
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { loadMiaomiao, makeMiaomiao, stepMiaomiao, toAct, gesture, face, GEST, MARK_GLSL, angD } from './miaomiao.js';     // 妙妙鹅（和首屏片场共用）
 
-let mounting = null;
-export function mountWorkflow(ROOT, OPTS = {}) { return (mounting ??= mount(ROOT, OPTS)); }
-
-async function mount(ROOT, OPTS) {
+export async function mountWorkflow(ROOT, OPTS = {}) {
+const image = OPTS.image ? await import('./image-pipeline.js') : null;
 const $ = s => ROOT.querySelector(s);
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -35,18 +33,18 @@ const tx = v => Array.isArray(v) ? v[LANG === 'en' ? 1 : 0] : v;
 // 场景底色 = 页面底色（图不加卡片底，直接站在页面上）
 const BG = getComputedStyle(ROOT).getPropertyValue('--bg').trim() || '#08090a';
 
-// ───────────────────────── 五个步骤（图里的卡片、窄屏时图下面的清单；悬停时点亮那一步的机器） ─────────────────────────
+// ───────────────────────── 步骤（视频五步、图片三步；悬停时点亮相应机器） ─────────────────────────
 // 文案：中性、平静，不写具体条数——说清做了什么，让人感到覆盖得全、做得稳
-const STEPS = [
+const STEPS = image?.steps ?? [
   { id: 'write', name: ['编写画布图层', 'Write the canvas'], d: ['Agent 查阅资料，把镜头、角色、特效、声音分层写入画布', 'The agent researches, then writes shots, characters, effects and sound onto the canvas as layers'] },
   { id: 'check', name: ['规则检查', 'Rule check'], d: ['生成素材之前，用规则校验画布；问题连同修法送回 Agent', 'Rules check the canvas before anything is generated; each issue goes back to the agent with its fix'] },
   { id: 'gen', name: ['生成素材', 'Generate media'], d: ['画布需要的画面与声音交由模型生成；相同的请求直接复用', 'Models generate the images and sound the canvas calls for; identical requests reuse earlier results'] },
   { id: 'timeline', name: ['轨道合成', 'Compose tracks'], d: ['画布图层合成为时间线轨道，再校验冲突与节奏', 'Canvas layers become timeline tracks, then are checked for clashes and pacing'] },
   { id: 'render', name: ['渲染成片', 'Render the ad'], d: ['Chrome 渲染特效，FFmpeg 编码；出片前逐帧检查', 'Chrome renders the effects and FFmpeg encodes; every frame is checked before delivery'] },
 ];
-// 图里贴在地上的五块卡片：收起时两行（图标 + 编号名字 / 一句话，不折行）；展开时是一段叙述（**…** 是加粗的重点）
+// 图里贴在地上的卡片：收起时两行（图标 + 名字 / 一句话，不折行）；展开时是一段叙述（**…** 是加粗的重点）
 // 加一段会动的小演示（DEMO），演示这一步实际在做什么。catch = 这一步拦下的问题，给图下的清单和读屏用
-const CARD_INFO = {
+const CARD_INFO = image ? Object.fromEntries(STEPS.map(st => [st.id, st])) : {
   write: { icon: 'layers', s: ['用代码描述每个镜头', 'Every shot, in code'],
     p: ['Agent 先查**营销资产**：从**样本库**找同类广告的镜头结构，从**跑量人设**里挑出镜的人，再配上特效和音乐，和商品图、卖点一起写成**四层画布**。',
       'The agent starts from your **marketing assets**: shot structures from the **sample library**, an on-camera face from the **top-performing personas**, plus effects and music. With the product shots and selling points, they become a **four-layer canvas**.'] },
@@ -72,7 +70,7 @@ const INFO = {
 };
 
 // 图下面的清单：窄屏才显示（宽屏用图里的卡片，清单只留给读屏）；和卡片一样只写一句。
-// 先于 WebGL 建好：场景起不来时官网会把这份清单显示出来，五步至少还在
+// 先于 WebGL 建好：场景起不来时官网会把这份清单显示出来
 let sceneUp = false;
 const partsEl = $('.wf-parts');
 const PART_LI = STEPS.map(p => {
@@ -254,7 +252,7 @@ function refreshPalette() {
   HL_ITEM.value.set(TUNE.litGain, TUNE.litLift);
   VID_BRIGHT.value = TUNE.vidBright;
   // 卡片图标的颜色：五步沿着四层的颜色走一遍（第二步取紫和红的中间）
-  { const cs = [TUNE.c0, '#' + lin(TUNE.c0).lerp(lin(TUNE.c1), 0.5).getHexString(), TUNE.c1, TUNE.c2, TUNE.c3]; STEPS.forEach((st, i) => CARDS[st.id].el.style.setProperty('--acc', cs[i])); }
+  { const cs = image ? [TUNE.c0, TUNE.c1, TUNE.c3] : [TUNE.c0, '#' + lin(TUNE.c0).lerp(lin(TUNE.c1), 0.5).getHexString(), TUNE.c1, TUNE.c2, TUNE.c3]; STEPS.forEach((st, i) => CARDS[st.id].el.style.setProperty('--acc', cs[i])); }
   for (let i = 0; i < 4; i++) cardsEl.style.setProperty('--l' + i, TUNE['c' + i]);     // 卡片演示里的四层颜色
   for (const d of devs) d.film.video.defaultPlaybackRate = d.film.video.playbackRate = TUNE.filmRate;
   // 机器：soft = 原色乘一点加一点；white = 点亮时换成 v4 那档近白
@@ -323,9 +321,12 @@ const AX = V3(1, 0, 1).normalize(), BW = V3(1, 0, -1).normalize();
 const CURVE = new THREE.CatmullRomCurve3(Array.from({ length: 41 }, (_, i) => { const a = -8.6 + i * 17.2 / 40; return AX.clone().multiplyScalar(a).addScaledVector(BW, 2.0 * Math.sin(Math.PI * (a + 8.6) / 8.6)); }), false, 'centripetal');
 const LEN = CURVE.getLength();
 const BELT = { top: 0.98, w: 1.5 };
-// 工位等距：传送带一次往前走一格（0.16），三件东西隔一格放，所有工位同时干活
-const U = { hopper: 0.03, write: 0.19, check: 0.35, gen: 0.51, press: 0.67, oven: 0.83, end: 1 };
-const PITCH = 0.16, SLOTS = 7;     // 0 投料 1 写画布 2 检查 3 生成 4 时间线 5 渲染 6 出片
+// 两端留给投料和交付。机器、导览和工件按同一份步骤表定位，图片走三站，视频走五站。
+// 图片占用视频版第一、第三、第五台机器的位置，保留原来的转角和取景。
+const PITCH = 0.64 / (STEPS.length - 1);
+const slotU = slot => 0.19 + (slot - 1) * PITCH;
+const U = { hopper: 0.03, end: 1 };
+STEPS.forEach((st, i) => { U[st.id] = slotU(i + 1); });
 // 曲线上一点：位置、前进方向、左手方向（局部 z），以及把“局部 x = 前进方向”摆正的转角
 function at(u) {
   const uc = clamp(u, 0, 1);
@@ -445,12 +446,15 @@ function gate(u, nPins, part) {
   P(new THREE.SphereGeometry(0.14, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), 'hi', g, 0, 2.98, 0);
   return { g, pins, top: sideOf(u, 0).setY(3.1) };
 }
-const G1 = gate(U.check, 36, 'check');
+const G1 = gate(U.check, image ? 9 : 36, 'check');
 
 // 03 生成素材：传送带旁的生成塔（三层：图像 / 视频 / 音频），后面虚线框 = 外部模型服务，三根线缆连过去
-const GEN = sideOf(U.gen, -2.25);
+// 图片的模型柜和扫描门同属 Critic，一起高亮，不另设停靠点。
+const towerU = image ? U.check + 0.07 : U.gen;
+const towerPart = image ? 'check' : 'gen';
+const GEN = sideOf(towerU, -2.25);
 {
-  const t = station(U.gen, 'gen', -2.25);
+  const t = station(towerU, towerPart, -2.25);
   P(boxUp(1.5, 0.14, 1.2, 0.04), 'lo', t);
   for (let i = 0; i < 3; i++) {
     P(boxUp(1.3, 0.56, 1.05, 0.06), i === 1 ? 'hi' : 'mid', t, 0, 0.16 + i * 0.64, 0);
@@ -461,17 +465,17 @@ const GEN = sideOf(U.gen, -2.25);
   P(new THREE.TorusGeometry(0.3, 0.04, 8, 32).rotateX(Math.PI / 2).translate(0, 2.22, 0), 'mid', t);
 }
 const extBox = (() => {
-  const g = station(U.gen, 'gen', -4.9);
+  const g = station(towerU, towerPart, -4.9);
   const l = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.6, 1.9, 1.5).translate(0, 0.95, 0)), new THREE.LineDashedMaterial({ color: 0x7a7a82, dashSize: 0.14, gapSize: 0.1 }));
   l.computeLineDistances(); l.layers.set(1); g.add(l);
   for (let i = 0; i < 3; i++) {
     const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.55, 0.9 + i * 0.2, 0.55).translate(-0.8 + i * 0.8, 0.45 + i * 0.1, 0)), new THREE.LineBasicMaterial({ color: 0x4a4a52 }));
     e.layers.set(1); g.add(e);
   }
-  const cg = G(null, 'gen'), f = at(U.gen);
+  const cg = G(null, towerPart), f = at(towerU);
   for (let i = 0; i < 3; i++) {
     const a = GEN.clone().addScaledVector(f.n, -0.95).setY(0.44 + i * 0.64);
-    const b = sideOf(U.gen, -4.15, -0.8 + i * 0.8).setY(0.5 + i * 0.25);
+    const b = sideOf(towerU, -4.15, -0.8 + i * 0.8).setY(0.5 + i * 0.25);
     const c = new THREE.CatmullRomCurve3([a, a.clone().lerp(b, 0.5).setY(Math.min(a.y, b.y) - 0.25), b]);
     P(new THREE.TubeGeometry(c, 16, 0.035, 8), 'lo', cg).userData.grow = 0.5;
   }
@@ -479,10 +483,10 @@ const extBox = (() => {
 })();
 
 // 04 排成时间线：门架 + 两根会转的辊子 + 21 根探针
-const G2 = gate(U.press, 21, 'timeline');
+const G2 = image ? null : gate(U.timeline, 21, 'timeline');
 const rollers = [], ROLLER_Y = 1.66, ROLLER_LOW = 1.22;   // 压辊平时的高度、压下去的高度（压到托盘四层画布的顶上）
 let rollerY = ROLLER_Y, rollSpin = 0;
-for (const dx of [-0.32, 0.32]) {
+if (G2) for (const dx of [-0.32, 0.32]) {
   const r = P(cylZ(0.2, 1.9, 24), 'hi', G2.g, dx, 1.66, 0); rollers.push(r);
   for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; P(box(0.03, 0.03, 1.9, 0), 'lo', r, Math.cos(a) * 0.2, Math.sin(a) * 0.2, 0); }
 }
@@ -491,7 +495,7 @@ for (const dx of [-0.32, 0.32]) {
 const ovenLamps = [], CHIMNEYS = [];
 let ovenWin, OVEN_G;
 {
-  const g = OVEN_G = station(U.oven, 'render');
+  const g = OVEN_G = station(U.render, 'render');
   P(boxUp(1.9, 0.4, 2.5, 0.08), 'mid', g, 0, 2.15, 0);
   for (const s of [-1, 1]) P(boxUp(1.9, 1.3, 0.28, 0.06), 'mid', g, 0, 0.85, s * 1.11);
   P(boxUp(1.7, 0.1, 2.3, 0.03), 'lo', g, 0, 2.05, 0);
@@ -539,7 +543,7 @@ function spillRibbon(side, power = 1) {
 function ribbonBurst(n = 5) { if (REDUCED) return; for (let i = 0; i < n; i++) spillRibbon(1, 1.1); }     // 出炉：从出口多蹦几根
 function updateOven(dt) {
   if (REDUCED) return;
-  const busy = !INTRO.live && pool.some(it => it.vis && Math.abs(it.d / LEN - U.oven) < 0.05);
+  const busy = !INTRO.live && pool.some(it => it.vis && Math.abs(it.d / LEN - U.render) < 0.05);
   ovenBusyW += ((busy ? 1 : 0) - ovenBusyW) * (1 - Math.exp(-5 * dt));
   const W = ovenBusyW, TAU = Math.PI * 2;
   for (const c of CHIMNEYS) {
@@ -585,7 +589,15 @@ function device(kind) {
   const g = G(null, 'render'); g.position.copy(OUT.p).setY(0); g.rotation.y = DEV_YAW;   // 不要台子：屏直接立在地上
   g.scale.setScalar(DEV_S);       // 电脑和手机整体放大（v6：1.5 倍，放的是真片子，要看得清）
   const d = { kind, g, inner: G(g, 'render') };
-  if (kind === 'monitor') {
+  if (kind === 'grid') {
+    // 正方形画框和底座，保留四边，一整套九图共用一张无缝贴图。
+    P(boxUp(1.65, 0.12, 0.85, 0.05), 'mid', d.inner);
+    P(boxUp(0.55, 0.5, 0.22, 0.04), 'hi', d.inner, 0, 0.1, -0.06);
+    P(box(2.72, 2.72, 0.16, 0.08), 'mid', d.inner, 0, 1.8, 0);
+    d.screen = P(box(2.56, 2.56, 0.02, 0.02), 'ink', d.inner, 0, 1.8, 0.09);
+    d.picture = picture(d.inner, 2.5, 2.5, 1.8, 0.105);
+    d.picture.userData.ndId += 100;
+  } else if (kind === 'monitor') {
     P(boxUp(1.1, 0.06, 0.7, 0.03), 'mid', d.inner, 0, 0, -0.1);
     P(cyl(0.07, 0.95, 16), 'hi', d.inner, 0, 0.06, -0.1);
     P(boxUp(0.42, 0.14, 0.12, 0.04), 'mid', d.inner, 0, 0.9, -0.1);
@@ -673,9 +685,11 @@ function loadStill(f, src, onFail) {
     onFail?.();
   });
 }
-const devs = [device('monitor'), device('phone')];
-filmScreen(devs[0], devs[0].inner, 3.26, 1.78, 0, 2.0, 0.083);
-filmScreen(devs[1], devs[1].screen.parent, 1.54, 2.94, 0, 1.71, 0.103);
+const devs = image ? [] : [device('monitor'), device('phone')];
+if (!image) {
+  filmScreen(devs[0], devs[0].inner, 3.26, 1.78, 0, 2.0, 0.083);
+  filmScreen(devs[1], devs[1].screen.parent, 1.54, 2.94, 0, 1.71, 0.103);
+}
 let pinnedFilm = null;          // 「看制作流程」带来的首页影片：{ src, poster, name, device, still }
 const nextFilm = d => pinnedFilm && pinnedFilm.device === d.kind
   ? [pinnedFilm.still ? FILMS[d.kind][0][0] : pinnedFilm.src, pinnedFilm.name]
@@ -724,7 +738,7 @@ function pinVideo(f, onFail) {
   setTimeout(fail, 2500);        // 迟迟不出第一帧就换退路
 }
 function setFilm(film) {
-  if (!film?.video) return;
+  if (image || !film?.video) return;
   const pin = pinnedFilm = {
     src: film.video, poster: film.poster,
     name: [film.name || '当前影片', film.nameEn || film.name || 'Current film'],
@@ -788,7 +802,21 @@ const CLIPS = [      // 每条轨道上的片段 [起点, 长度]（沿胶片 -1
 // 03 生成素材：素材回来、落到画布上时，画布顶层显出一张真的图——从落点往外一圈圈“显影”，边上带一圈暖光。
 // 图用的是仓库里项目自己生成的成片的一帧（experiments/demos/c758272050ba7d01_kf2.jpg，出处见 site/assets/data/media-provenance.json，
 // CC-BY-4.0；画面里没有人、没有字）：日落时的晚霞和山脊，裁成画布顶层的比例放在 media/gen-sunset.jpg
-const GEN_TEX = new THREE.TextureLoader().load(new URL('media/gen-sunset.jpg', import.meta.url).href); GEN_TEX.colorSpace = THREE.NoColorSpace;
+const loader = new THREE.TextureLoader();
+const pictureMap = { value: image ? null : loader.load(new URL('media/gen-sunset.jpg', import.meta.url).href) };
+let requestedGrid;
+function setGrid(url, reference) {
+  if (!image || !url || requestedGrid === url) return;
+  requestedGrid = url;
+  // 托盘、飞入屏幕的九图和终点共用贴图，解码完成后和三张说明牌一起切换。
+  loader.load(url, texture => {
+    if (!sceneUp || requestedGrid !== url) { texture.dispose(); return; }
+    pictureMap.value?.dispose();
+    pictureMap.value = texture;
+    cardsEl.style.setProperty('--grid-art', `url("${url}")`);
+    cardsEl.style.setProperty('--reference-art', `url("${reference}")`);
+  });
+}
 const GEN_FS = `uniform sampler2D uMap; uniform vec2 uSize, uHL; uniform float uRad, uLit, uReveal, uFadeEnd; uniform vec3 uBg;
 varying vec2 vUv; varying float vRev;
 vec3 toLin(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
@@ -804,34 +832,54 @@ void main() {
   float f = smoothstep(0.0, uFadeEnd, vRev);
   gl_FragColor = vec4(mix(uBg, c, f), f);
 }`;
+function picture(parent, width, height, y, z) {
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { ...INTRO_U, uMap: pictureMap, uSize: { value: new THREE.Vector2(width, height) }, uRad: { value: 0.02 }, uLit: { value: 0 }, uHL: HL_ITEM, uReveal: { value: 0 } },
+    vertexShader: TONE_VS, fragmentShader: GEN_FS,
+  });
+  const mesh = P(new THREE.PlaneGeometry(width, height), 'c3', parent, 0, y, z);
+  mesh.material = mesh.userData.baseMat = mat;
+  return mesh;
+}
+const gridFrame = image ? device('grid') : null;
 function makeItem() {
   const tray = G(null, 'write'), strip = G(null, 'timeline'), layers = [], bars = []; tray.userData.item = strip.userData.item = true;
-  P(boxUp(1.3, 0.05, 0.95, 0.015), 'ip', tray);
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) P(cyl(0.025, 0.42, 10), 'ih', tray, sx * 0.55, 0.05, sz * 0.38);
+  P(boxUp(1.3, 0.05, image ? 1.3 : 0.95, 0.015), 'ip', tray);
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) P(cyl(0.025, 0.42, 10), 'ih', tray, sx * 0.55, 0.05, sz * (image ? 0.55 : 0.38));
   for (let i = 0; i < 4; i++) {
     const L = G(tray, 'write', 0, 0.13 + i * 0.09, 0);
     const c = 'c' + i, cm = c + 'm';      // 每层一种颜色，图案用同色更深的一档
-    P(boxUp(1.12, 0.035, 0.8, 0.01), c, L);
+    P(boxUp(1.12, 0.035, image ? 1.12 : 0.8, 0.01), c, L);
     if (i === 0) P(boxUp(0.5, 0.012, 0.34, 0), cm, L, -0.2, 0.035, 0);
     if (i === 1) P(cyl(0.13, 0.012, 20), cm, L, 0.25, 0.035, -0.1);
     if (i === 2) for (let k = 0; k < 5; k++) P(cyl(0.04, 0.012, 8), cm, L, -0.4 + k * 0.2, 0.035, ((k * 7) % 5 - 2) * 0.12);
-    if (i === 3) for (let k = 0; k < 9; k++) bars.push(P(boxUp(0.05, 0.012 + ((k * 5) % 4) * 0.012, 0.05, 0), cm, L, -0.42 + k * 0.1, 0.035, 0.22));
+    if (i === 3) for (let k = 0; k < 9; k++) {
+      bars.push(image
+        ? P(boxUp(0.31, 0.012, 0.31, 0.01), cm, L, (k % 3 - 1) * 0.35, 0.035, (Math.floor(k / 3) - 1) * 0.35)
+        : P(boxUp(0.05, 0.012 + ((k * 5) % 4) * 0.012, 0.05, 0), cm, L, -0.42 + k * 0.1, 0.035, 0.22));
+    }
     L.userData.y0 = L.position.y;
     layers.push(L);
   }
   // 顶层上面平铺一张图（生成之后才显出来；图的上边朝传送带后侧，从镜头看是正的）
-  const imgMat = new THREE.ShaderMaterial({ uniforms: { ...INTRO_U, uMap: { value: GEN_TEX }, uSize: { value: new THREE.Vector2(1.1, 0.78) }, uRad: { value: 0.02 }, uLit: { value: 0 }, uHL: HL_ITEM, uReveal: { value: 0 } }, vertexShader: TONE_VS, fragmentShader: GEN_FS });
-  const img = P(new THREE.PlaneGeometry(1.1, 0.78), 'c3', layers[3], 0, 0.0375, 0); img.rotation.x = -Math.PI / 2;
-  img.material = imgMat; img.userData.baseMat = imgMat; img.visible = false;
+  const img = picture(layers[3], 1.1, image ? 1.1 : 0.78, 0.0375, 0);
+  img.rotation.x = -Math.PI / 2; img.visible = false;
   // 时间线：四条轨道（从后往前：镜头、角色、特效、声音），颜色和画布的四层对上——压辊把四层压平、摊开，就成了这四条轨道
-  P(boxUp(2.3, 0.03, 0.72, 0.01), 'ip', strip);
-  CLIPS.forEach((row, i) => row.forEach(([x0, w]) => P(boxUp(w - 0.03, 0.022, LANE_W, 0.005), 'c' + i, strip, x0 + w / 2, 0.03, LANE_Z(i))));
-  for (let k = 0; k < 14; k++) for (const s of [-1, 1]) P(boxUp(0.06, 0.01, 0.05, 0), 'il', strip, -1.04 + k * 0.16, 0.03, s * 0.3);
+  if (!image) {
+    P(boxUp(2.3, 0.03, 0.72, 0.01), 'ip', strip);
+    CLIPS.forEach((row, i) => row.forEach(([x0, w]) => P(boxUp(w - 0.03, 0.022, LANE_W, 0.005), 'c' + i, strip, x0 + w / 2, 0.03, LANE_Z(i))));
+    for (let k = 0; k < 14; k++) for (const s of [-1, 1]) P(boxUp(0.06, 0.01, 0.05, 0), 'il', strip, -1.04 + k * 0.16, 0.03, s * 0.3);
+  }
   // 成片：出炉后变成一团——中间一格“播放”胶片，外面一圈小颗粒绕着转；最后飞进屏幕
   const orb = G(null, 'render'), sym = G(orb, 'render'), motes = []; orb.userData.item = true;
-  P(new RoundedBoxGeometry(0.8, 0.56, 0.07, 3, 0.07), 'og', sym);
-  P(TRI(0.15), 'white', sym, 0.03, 0, 0.05);
-  for (let k = 0; k < 5; k++) for (const sy of [-1, 1]) P(box(0.07, 0.05, 0.02, 0), 'ogm', sym, -0.3 + k * 0.15, sy * 0.21, 0.04);
+  if (image) {
+    P(box(0.86, 0.86, 0.07, 0.03), 'og', sym);
+    picture(sym, 0.78, 0.78, 0, 0.04).material.uniforms.uReveal.value = 1;
+  } else {
+    P(new RoundedBoxGeometry(0.8, 0.56, 0.07, 3, 0.07), 'og', sym);
+    P(TRI(0.15), 'white', sym, 0.03, 0, 0.05);
+    for (let k = 0; k < 5; k++) for (const sy of [-1, 1]) P(box(0.07, 0.05, 0.02, 0), 'ogm', sym, -0.3 + k * 0.15, sy * 0.21, 0.04);
+  }
   for (let i = 0; i < 16; i++) {      // 颗粒：四层的四种颜色轮着来
     const m = P(new THREE.OctahedronGeometry(0.035 + (i % 3) * 0.018), 'c' + (i % 4), orb);
     m.userData.o = { r: 0.55 + ((i * 37) % 10) / 30, sp: (1.4 + ((i * 13) % 7) / 5) * (i % 2 ? 1 : -1), ph: i * 2.39, tilt: ((i * 29) % 9) / 9 - 0.5 };
@@ -895,12 +943,12 @@ function penguin(x, z, faceX, faceZ, s = 1.6) {
   g.rotation.y = toSt;
   penguins.push(p); return p;
 }
-// 企鹅都站在传送带后侧，面朝传送带 = 正脸朝读者；守门的在两道门之间走时绕到生成塔后面
-const INSPECT = { check: () => sideOf(U.check, -1.7, -2.4), timeline: () => sideOf(U.press, -1.7, 2.0), around: () => sideOf(U.gen, -4.0, 0) };
+// 图片版把原先守着生成塔的企鹅移到规划工位旁，避开更靠近质检门的机柜。
+const watchU = image ? U.write + 0.095 : towerU;
 const PG = {
   feeder: penguin(...xz(sideOf(U.hopper, -1.5, -1.5)), ...xz(at(U.hopper).p)),
-  inspector: penguin(...xz(INSPECT.check()), ...xz(at(U.check).p)),
-  genWatch: penguin(...xz(sideOf(U.gen, -1.7, -2.1)), ...xz(at(U.gen).p)),
+  inspector: penguin(...xz(sideOf(U.check, -1.7, image ? -3.8 : -2.4)), ...xz(at(U.check).p)),
+  genWatch: penguin(...xz(sideOf(watchU, -1.7, image ? 0 : -2.1)), ...xz(at(watchU).p)),
   viewer: penguin(...xz(sideOf(1, -2.0, 0.6)), ...xz(at(1).p)),
 };
 const bend = p => { if (p.cur !== 'bend') toAct(p, 'bend', 0.2); };
@@ -1069,13 +1117,13 @@ function pickFocus() {
   if (!hoverPart && best) say(textOf(best.title), textOf(best.detail), true);
 }
 const stepName = id => { const i = STEPS.findIndex(s => s.id === id); return `${String(i + 1).padStart(2, '0')} ${tx(STEPS[i].name)}`; };
-const OUT_TITLE = ['成片 MP4', 'Finished MP4'];
+const OUT_TITLE = image ? ['朋友圈九图', 'Nine-image ad'] : ['成片 MP4', 'Finished MP4'];
 const topOf = (it, h = 0) => at(it.d / LEN).p.setY(BELT.top + h);
-function* scan(Gt, n, step, key, objs) {
+function* scan(Gt, step, key, objs) {
   for (let i = 0; i < Gt.pins.length; i++) {
     yield* wait(0.65 / Gt.pins.length);
     Gt.pins[i].position.y = Gt.pins[i].userData.y0 - 0.12;
-    focus(key, 1.5, objs, step, ['逐条检查', 'Checking rule by rule']);
+    focus(key, 1.5, objs, step, image ? [`检查第 ${i + 1} 格`, `Checking tile ${i + 1}`] : ['逐条检查', 'Checking rule by rule']);
     if (i > 2) Gt.pins[i - 3].position.y = Gt.pins[i - 3].userData.y0;
   }
   yield* wait(0.05);
@@ -1089,8 +1137,8 @@ function* flyArc(obj, pts, s) {
 function* work(it) {
   const key = 'it' + it.id;
   if (it.ready) { it.ready = false; return; }     // 开场摆好的工件：这一步的活已经干完了，等着往下走
-  switch (it.slot) {
-    case 1: {   // 01 写画布：两只机械臂同时干。后侧那只去资料柜拉抽屉取料，前侧那只直接画；一共四层
+  switch (STEPS[it.slot - 1]?.id) {
+    case 'write': {   // 两只机械臂同时干。后侧那只去资料柜拉抽屉取料，前侧那只直接画
       const NAMES = [['镜头', 'Shots'], ['角色', 'Characters'], ['特效', 'Effects'], ['声音', 'Sound']], FROM = [['示例画布', 'sample canvases'], ['角色参考', 'character references'], ['特效组件', 'effect components'], ['音乐音效', 'music and sound effects']];
       const fetchLayer = function* (i, drawer) {     // 后侧：抽屉 → 托盘
         const A = ARMS[0], d = drawers[drawer], dw = d.localToWorld(V3(0, 0.55, 0.55));
@@ -1106,19 +1154,23 @@ function* work(it) {
         it.nLayers = Math.max(it.nLayers, i + 1);
       };
       for (let i = 0; i < 4; i += 2) {
-        focus(key, 1, [it.tray], 'write', () => LANG === 'en' ? `Layers ${i + 1}–${i + 2} of 4: ${tx(NAMES[i])} · ${tx(NAMES[i + 1])} (from ${tx(FROM[i])})` : `第 ${i + 1}–${i + 2} / 4 层：${tx(NAMES[i])} · ${tx(NAMES[i + 1])}（查${tx(FROM[i])}）`);
+        focus(key, 1, [it.tray], 'write', image ? image.steps[0].s : () => LANG === 'en' ? `Layers ${i + 1}–${i + 2} of 4: ${tx(NAMES[i])} · ${tx(NAMES[i + 1])} (from ${tx(FROM[i])})` : `第 ${i + 1}–${i + 2} / 4 层：${tx(NAMES[i])} · ${tx(NAMES[i + 1])}（查${tx(FROM[i])}）`);
         yield* par(fetchLayer(i, i ? 2 : 1), drawLayer(i + 1));
       }
       yield* par(armGo(ARMS[0], ARMS[0].rest), armGo(ARMS[1], ARMS[1].rest));
+      if (image) {
+        gesture(PG.genWatch, 'point', 0.75);
+        yield* tween(0.55, k => { it.imgK = k; });
+      }
       break;
     }
-    case 2: {   // 02 先查一遍
+    case 'check': {
       face(PG.inspector, 'thinking'); gesture(PG.inspector, 'point', 0.75);
-      yield* scan(G1, 36, 'check', key, [it.tray]);
+      yield* scan(G1, 'check', key, [it.tray]);
       focus(key, 1.5, [it.tray], 'check', ['通过', 'Passed']); face(PG.inspector, 'complete', 1.0); gesture(PG.inspector, 'flap', 0.5);
       yield* wait(0.15); break;
     }
-    case 3: {   // 03 生成素材：同样的请求生成过就直接复用
+    case 'gen': {   // 生成素材：同样的请求生成过就直接复用
       if (it.cached) { focus(key, 2, [it.tray], 'gen', ['指纹相同，直接复用已有素材', 'Same fingerprint: reusing the existing media']); face(PG.genWatch, 'complete', 1.0); gesture(PG.genWatch, 'flex', 1.2); yield* tween(0.6, k => { it.imgK = k; }); break; }
       const genTop = GEN.clone().setY(2.35);
       focus(key, 2, [capsule], 'gen', ['把要的画面和声音交给模型', 'Sending the images and sound it needs to the models']); gesture(PG.genWatch, 'point', 0.6);
@@ -1132,7 +1184,7 @@ function* work(it) {
       yield* tween(0.55, k => { it.imgK = k; });      // 落下的地方往外显出真的图
       break;
     }
-    case 4: {   // 04 排成时间线：压辊压成胶片，再查 21 条
+    case 'timeline': {   // 排成时间线：压辊压成胶片，再查 21 条
       // 压面机：两根压辊转起来往下压，把四层画布压扁、擀长，变成一条和胶片一样长的薄片，再换成胶片
       focus(key, 1.5, [it.tray], 'timeline', ['压辊把四层画布压成一条时间线', 'Rollers press the four layers into a timeline']);
       rollSpin = 1;     // 压辊一边转一边跟着画布的顶往下压（始终贴着顶面，不会切进画布里）
@@ -1141,22 +1193,50 @@ function* work(it) {
       focus(key, 1.5, [it.strip], 'timeline', ['镜头排上时间轴', 'Shots laid out on the timeline']);
       yield* tween(0.18, k => { rollerY = lerp(ROLLER_LOW, ROLLER_Y, k); });
       rollSpin = 0;
-      yield* scan(G2, 21, 'timeline', key, [it.strip]);
+      yield* scan(G2, 'timeline', key, [it.strip]);
       break;
     }
-    case 5: {   // 05 渲染出片：胶片进炉，窗里亮，5 盏检查灯依次过；出炉时胶片化成一团“成片”
+    case 'render': {   // 末站：图片整套排序，视频编码出片
       face(PG.viewer, 'loading', 1.5); gesture(PG.viewer, 'scratch', 1.0);
-      focus(key, 1.5, [ovenWin], 'render', ['Chrome 画特效 · FFmpeg 编码', 'Chrome draws effects · FFmpeg encodes']);
+      const task = image ? image.steps[2].s : ['Chrome 画特效 · FFmpeg 编码', 'Chrome draws effects · FFmpeg encodes'];
+      focus(key, 1.5, [ovenWin], 'render', task);
       if (!it.inOven) yield* tween(0.35, k => { it.stripS = 1 - k; });     // 开场时它已经在炉子里了
       it.inOven = false;
       yield* wait(0.15);
-      for (let i = 0; i < 5; i++) { focus(key, 1.5, [ovenLamps[i]], 'render', ['出片前逐帧检查', 'Checking every frame before delivery']); yield* wait(0.13); }
+      for (const lamp of ovenLamps) { focus(key, 1.5, [lamp], 'render', image ? task : ['出片前逐帧检查', 'Checking every frame before delivery']); yield* wait(0.13); }
       it.mode = 'orb'; ribbonBurst();
-      focus(key, 1.5, [it.orb], 'render', ['编码好了：一条 MP4', 'Encoded: one MP4']);
+      focus(key, 1.5, [it.orb], 'render', image ? OUT_TITLE : ['编码好了：一条 MP4', 'Encoded: one MP4']);
       yield* tween(0.35, k => { it.orbS = k; });
       break;
     }
-    case 6: {   // 成片：那一团沿弧线飞进屏幕中间、越飞越小；飞的同时换屏（旧屏收走、新屏弹出），快落到时新屏开始放这条片子
+    default: {   // 最后一站之后，广告飞入屏幕。图片以正方形原比例显影，视频按画幅换屏。
+      if (gridFrame) {
+        if (stats.runs) OPTS.onNextGrid?.();
+        const { g, inner, picture } = gridFrame;
+        g.visible = true;
+        g.updateMatrixWorld(true);
+        const from = it.orb.position.clone(), to = picture.getWorldPosition(V3());
+        PG.viewer.watch = picture; PG.viewer.watchT = 3.2; face(PG.viewer, 'thinking', 1.2);
+        focus(key, 2.5, [it.orb], OUT_TITLE);
+        it.fly = from.clone();
+        yield* tween(0.9, k => {
+          it.fly.lerpVectors(from, to, k);
+          it.fly.y += Math.sin(Math.PI * k) * 1.1;
+          it.orbS = 1 - k;
+          if (!stats.runs) {
+            inner.scale.y = Math.max(0.001, backOut(k * 1.4));
+            picture.material.uniforms.uReveal.value = sstep(0.55, 1, k);
+          } else {
+            inner.scale.setScalar(1 + 0.04 * Math.sin(Math.PI * sstep(0.45, 1, k)));
+          }
+        });
+        it.vis = false; it.fly = null;
+        stats.runs++;
+        face(PG.viewer, 'happy', 1.8); gesture(PG.viewer, 'cheer', 1.1);
+        yield* wait(0.8);
+        it.done = true;
+        break;
+      }
       // 起飞之前旧屏不动、上一条接着放；换屏和飞行同时进行，不再先换屏、再起飞
       const ND = pinnedFilm ? devs.find(item => item.kind === pinnedFilm.device) ?? devs[0] : devs[1 - devCur], nextKind = ND.kind, film = nextFilm(ND)[1];
       focus(key, 2.5, [it.orb], OUT_TITLE, () => nextKind === 'phone' ? tx([`${film[0]} · 竖屏，换到手机`, `${film[1]} · vertical, to the phone`]) : tx([`${film[0]} · 横屏，换到电脑`, `${film[1]} · landscape, to the monitor`]));
@@ -1188,15 +1268,21 @@ function spawn() {
   live.push(it); return it;
 }
 function* drop(it) {
-  focus('drop', 1.2, [it.tray], 'write', ['需求卡落下：商品图、卖点、参考片', 'The brief drops in: product shots, selling points, reference ads']);
+  focus('drop', 1.2, [it.tray], 'write', image ? ['一张参考图', 'One reference image'] : ['需求卡落下：商品图、卖点、参考片', 'The brief drops in: product shots, selling points, reference ads']);
   gesture(PG.feeder, 'toss', 0.7); face(PG.feeder, 'happy', 1.6);
   yield* tween(0.4, k => { it.y = lerp(2.3, BELT.top, k * k); });
   it.y = null; yield* wait(0.15); unfocus('drop');
 }
 // 传送带往前走一格：所有东西一起走，绝不倒退
 function* advance() {
-  let moved = 0; const dist = PITCH * LEN;
-  yield* tween(0.75, k => { const m = dist * k, dv = m - moved; moved = m; beltV = dv; for (const it of live) it.d += dv; });
+  let moved = 0;
+  // 图片版中间两段较长，进料口晚半拍放行，出口提前半拍接住，带面和工件保持同速。
+  yield* tween(image ? 1.15 : 0.75, k => {
+    const m = PITCH * LEN * k;
+    beltV = m - moved;
+    moved = m;
+    for (const it of live) it.d = clamp(slotU(it.slot + k), U.hopper, 0.99) * LEN;
+  });
   beltV = 0;
   for (const it of live) it.slot++;
 }
@@ -1225,6 +1311,7 @@ function place() {
     const k = it.press || 0;     // 压的程度：变薄、沿传送带擀长到胶片那么长（1.3 → 2.3）、稍微变窄（0.95 → 0.72）
     const sz = 1 - 0.24 * k;
     it.tray.scale.set(1 + 0.77 * k, 1 - 0.88 * k, sz);
+    if (image) it.tray.scale.setScalar(Math.max(0.001, it.stripS));
     // 压的后半段，四层从叠着摊成并排：各自挪到时间线上那条轨道的位置、变成轨道那么窄（抵掉托盘整体的横向缩放）
     const fan = ease(clamp((k - 0.3) / 0.7, 0, 1));
     it.layers.forEach((L, i) => { L.position.set(0, lerp(L.userData.y0, 0.07, fan), lerp(0, LANE_Z(i) / sz, fan)); L.scale.set(1, 1, lerp(1, LANE_W / (0.8 * sz), fan)); });
@@ -1261,7 +1348,7 @@ function applyLit() {
   }
   // 虚线框（外部模型）：点亮时变白；出场时跟着淡入
   const ek = INTRO.live ? introK(lineT(extBox.parent.position)) : 1;
-  for (const o of EXT_LINES) o.material.color.set(o === extBox && (hoverPart === 'gen' || lit.objs.includes(extBox.parent)) ? 0xf2f2f5 : o.userData.c0).lerp(INTRO_U.uBg.value, 1 - ek);
+  for (const o of EXT_LINES) o.material.color.set(o === extBox && (hoverPart === towerPart || lit.objs.includes(extBox.parent)) ? 0xf2f2f5 : o.userData.c0).lerp(INTRO_U.uBg.value, 1 - ek);
 }
 function partOf(o) { while (o && !o.userData?.part) o = o.parent; return o?.userData?.part ?? null; }
 function isItem(o) { for (; o; o = o.parent) if (o.userData?.item) return true; return false; }
@@ -1273,15 +1360,17 @@ let gen = null;        // 流水线等出场把线铺出来再开动
 const PENG_IN = [
   [PG.feeder, sideOf(U.hopper, -4.2, -2.8), 0.35],
   [PG.inspector, sideOf(U.check, -4.4, -2.6), 0.55],
-  [PG.genWatch, sideOf(U.gen, -3.9, -0.9), 0.65],
+  [PG.genWatch, sideOf(watchU, -3.9, -0.9), 0.65],
   [PG.viewer, sideOf(1, -4.4, 2.2), 0.45],
 ];
 // 开场时线上是流水线正常运转中的样子：隔一格一件——写画布那儿一件刚写完、生成那儿一件素材已经回来、
 // 最后一件已经进了渲染炉（看不见，正在渲染）。出场完成后炉子先把它渲染完、吐出成片，传送带走一格，成片飞进屏幕，同时投料口落下下一张卡
 function prefill() {
-  const slotD = s => (U.hopper + s * PITCH) * LEN;
-  for (const sl of [1, 3]) Object.assign(spawn(), { d: slotD(sl), slot: sl, y: null, mode: 'tray', nLayers: 4, ready: true, imgK: sl === 3 ? 1 : 0 });     // 生成那儿那件素材已经回来，图已经显出来
-  Object.assign(spawn(), { d: slotD(5), slot: 5, y: null, mode: 'strip', nLayers: 4, stripS: 0, inOven: true });
+  const slotD = s => slotU(s) * LEN;
+  for (let sl = 1; sl < STEPS.length; sl += 2) {
+    Object.assign(spawn(), { d: slotD(sl), slot: sl, y: null, nLayers: 4, ready: true, imgK: image || sl === 3 ? 1 : 0 });
+  }
+  Object.assign(spawn(), { d: slotD(STEPS.length), slot: STEPS.length, y: null, mode: 'strip', nLayers: 4, stripS: 0, inOven: true });
 }
 function startIntro(skip = false) {
   INTRO.t = skip ? 99 : 0; INTRO.live = !skip; INTRO.flush = 2; INTRO.wait = 0; gen = null;
@@ -1290,10 +1379,14 @@ function startIntro(skip = false) {
   TOUR.k = TOUR.by = TOUR.at = -1; TOUR.wait = 0; if (LINK.id && !CARD_INFO[hoverPart]) linkTo(null);     // 自动导览从头来
   for (const it of pool) Object.assign(it, { vis: false, fly: null, press: 0, done: false, ready: false, inOven: false });
   prefill();
+  if (gridFrame) {
+    gridFrame.g.visible = REDUCED;
+    gridFrame.picture.material.uniforms.uReveal.value = REDUCED ? 1 : 0;
+  }
   devs.forEach(d => { d.g.visible = false; d.play.visible = false; d.screen.userData.tone = 'lo'; d.film.i = -1; hideFilm(d); d.inner.position.y = 0; d.inner.scale.setScalar(1); }); devCur = 1;
   for (const A of ARMS) A.cur.copy(A.rest);
   drawers.forEach(d => { d.position.z = d.userData.z0; });
-  for (const Gt of [G1, G2]) Gt.pins.forEach(q => { q.position.y = q.userData.y0; });
+  for (const Gt of [G1, G2]) Gt?.pins.forEach(q => { q.position.y = q.userData.y0; });
   rollerY = ROLLER_Y; rollSpin = 0; beltV = 0; capsule.visible = false; ribbons.forEach(r => { r.m.visible = false; }); capsuleM.userData.tone = 'paper';
   for (const [p, from, at0] of PENG_IN) {
     p.goal = null; p.route = []; p.watch = null; p.watchT = 0; p.gest = null; p.gestW = 0; p.lastPose = null; toAct(p, 'rest', 0);
@@ -1320,9 +1413,9 @@ function updateIntro(dt) {
     for (const [p] of PENG_IN) p.fade = 1;
   }
 }
-let t0 = performance.now(), visible = true, rot = 0;
+let t0 = performance.now(), visible = true, rot = 0, frameId = 0;
 function frame(now) {
-  requestAnimationFrame(frame);
+  frameId = requestAnimationFrame(frame);
   const dt = Math.min((now - t0) / 1000, 0.05); t0 = now;
   if (!visible) return;
   const hold = TUNE.paused, sp = SPEED * TUNE.speed;      // 悬停（机器、卡片、企鹅、工件……）都不停线，只有面板里的“暂停”会停
@@ -1365,7 +1458,7 @@ function setHover(id, from = 'scene') {
   if (id) sayHover(id);
   else if (savedSay) say(...savedSay);
 }
-function sayHover(id) { const s = STEPS.find(q => q.id === id); if (s) say(stepName(id), tx(s.d), true); else if (INFO[id]) say(tx(INFO[id].name), tx(INFO[id].d), true); }
+function sayHover(id) { const s = STEPS.find(q => q.id === id); if (s) say(stepName(id), tx(s.d ?? s.s), true); else if (INFO[id]) say(tx(INFO[id].name), tx(INFO[id].d), true); }
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 // 悬停统一在这里判（整页的 pointermove）：先看卡片，再看图里的机器。
 // 卡片按“收起时的外形”和“展开后的外形”判，不按正在变形的样子判，而且展开期间两者都算在里面——
@@ -1377,7 +1470,7 @@ function onPointer(e) {
   const inStage = x >= 0 && y >= 0 && x < r.width && y < r.height;
   ndc.set(x / r.width * 2 - 1, -y / r.height * 2 + 1);
   const c = cardAt(x, y);
-  document.documentElement.classList.toggle('wf-card-hover', !!c);
+  ROOT.classList.toggle('wf-card-hover', !!c);
   if (c) { MOUSE.in = inStage; MOUSE.ndc.copy(ndc); MOUSE.hitP = null; setHover(c.id, 'card'); ptrHover = true; canvas.classList.add('point'); return; }
   if (!inStage) { if (ptrHover || MOUSE.in) leaveScene(); return; }
   ray.setFromCamera(ndc, camera);
@@ -1385,10 +1478,10 @@ function onPointer(e) {
   const hit = hits.find(h => !isItem(h.object));        // 传送带上的工件不算悬停目标（鼠标从它身上穿过去，落到后面的机器上）
   let id = hit ? partOf(hit.object) : null;
   MOUSE.in = true; MOUSE.ndc.copy(ndc); MOUSE.hitP = hit?.object.userData.pg || null; if (MOUSE.hitP) MOUSE.hitPt.copy(hit.point);
-  if (!hit) { const b = new THREE.Box3().setFromObject(extBox); if (ray.ray.intersectsBox(b)) id = 'gen'; }
+  if (!hit) { const b = new THREE.Box3().setFromObject(extBox); if (ray.ray.intersectsBox(b)) id = towerPart; }
   setHover(id); ptrHover = !!id; canvas.classList.toggle('point', !!id);
 }
-function leaveScene() { ptrHover = false; setHover(null); canvas.classList.remove('point'); document.documentElement.classList.remove('wf-card-hover'); MOUSE.in = false; MOUSE.hitP = null; }
+function leaveScene() { ptrHover = false; setHover(null); canvas.classList.remove('point'); ROOT.classList.remove('wf-card-hover'); MOUSE.in = false; MOUSE.hitP = null; }
 addEventListener('pointermove', onPointer, { passive: true });
 document.documentElement.addEventListener('pointerleave', leaveScene);
 
@@ -1599,7 +1692,9 @@ ${fade('fdr-flag', [30, 50])}
 ${k('fdr-win', [['0,29', 'border-color:#ffffff59;box-shadow:none'], ['32,50', 'border-color:var(--acc);box-shadow:0 0 10px color-mix(in srgb, var(--acc) 45%, transparent)'], ['54,100', 'border-color:#ffffff59;box-shadow:none']])}
 ${fade('fdr-s0', [0, 28], [53, 83])}${fade('fdr-s1', [30, 51])}${fade('fdr-s2', [85, 94])}
 `;
-document.head.appendChild(Object.assign(document.createElement('style'), { textContent: DEMO_CSS }));
+if (!document.getElementById('wf-demo-styles')) {
+  document.head.appendChild(Object.assign(document.createElement('style'), { id: 'wf-demo-styles', textContent: DEMO_CSS }));
+}
 
 // ───────────────────────── 步骤卡片：贴在流水线前面地上的五块牌子 ─────────────────────────
 // 位置：沿传送带前侧（读者这边）一条离中线 CARD.lat 的平行线，先磨平（去掉内弯的尖角），再把弯曲压浅（CARD.bend：
@@ -1611,6 +1706,8 @@ document.head.appendChild(Object.assign(document.createElement('style'), { textC
 let CARD_PATH = [];
 const CARD = { path: 'sketch', lat: +(QS.get('cardlat') || 3.3), bend: 0.55, smooth: 0.08, u0: -0.07, u1: 1.03, lift: 22, edge: 5, size: 1.05 };
 const ICON = {
+  grid: '<rect x="2" y="2" width="12" height="12" rx="1.5"/><path d="M6 2v12m4-12v12M2 6h12M2 10h12"/>',
+  rank: '<path d="M2 4h12M2 8h8M2 12h4"/><path d="m10 12 1.5 1.5L15 10"/>',
   layers: '<path d="M8 2.2 14 5.2 8 8.2 2 5.2z"/><path d="M2 8.2l6 3 6-3"/><path d="M2 11.2l6 3 6-3"/>',
   shield: '<path d="M8 1.8l5.2 1.9v3.8c0 3.1-2.2 5.4-5.2 6.7-3-1.3-5.2-3.6-5.2-6.7V3.7z"/><path d="m5.6 8 1.7 1.7 3.2-3.3"/>',
   spark: '<path d="M7 2.2c.5 2.9 1.9 4.3 4.8 4.8-2.9.5-4.3 1.9-4.8 4.8-.5-2.9-1.9-4.3-4.8-4.8 2.9-.5 4.3-1.9 4.8-4.8z"/><path d="M12.6 10.4c.2 1.2.8 1.8 2 2-1.2.2-1.8.8-2 2-.2-1.2-.8-1.8-2-2 1.2-.2 1.8-.8 2-2z"/>',
@@ -1635,12 +1732,11 @@ function renderCards() {
     c.el.innerHTML = `<span class="fc-body"><span class="fc-head"><svg class="fc-ic" viewBox="0 0 16 16" aria-hidden="true">${ICON[ci.icon]}</svg>`
       + `<b>${tx(st.name)}</b><span class="fc-s">${tx(ci.s)}</span></span>`
       + `<span class="fc-more"><span class="fc-in"><span class="fc-p">${bold(tx(ci.p))}</span>`
-      + `<span class="fd fd-${FD[st.id]}" aria-hidden="true">${DEMO[st.id]()}</span></span></span></span>`;
+      + `<span class="fd fd-${image ? 'image' : FD[st.id]}" aria-hidden="true">${image ? st.demo(tx) : DEMO[st.id]()}</span></span></span></span>`;
     c.body = c.el.firstChild; c.hc = 0; c.bw = 0; c.slabKey = null;
   });
 }
 renderCards();
-const CARD_U = { write: U.write, check: U.check, gen: U.gen, timeline: U.press, render: U.oven };
 // 卡片沿哪条线排：用户在截图上画的线——01 到 02 微微上升、02 附近到顶，往右下沉，最低点在 03 和 04 之间偏 04，
 // 从 04 起往上升到 05（第二次画的线把 04 抬高了约 13px，坡也更早开始往上走）。两次画的线按截图里的画框比例取出来，
 // 拼成一条、拟合成平滑的五次曲线（和画的线最大差 2.6px），再按当时的相机换算成地面上的坐标（x, z）。
@@ -1651,7 +1747,13 @@ function cardLinePts(N) {
   const P = CARD_LINE.map(([x, z]) => V3(x, 0.02, z)), curve = new THREE.CatmullRomCurve3(P, false, 'centripetal');
   // 从第二个点（01 的位置）取到倒数第二个点（05 的位置），按长度均匀取 N+1 个点
   const dense = curve.getSpacedPoints(4000), near = q => { let s = 0, best = 1e9; dense.forEach((d, i) => { const e = d.distanceTo(q); if (e < best) { best = e; s = i / 4000; } }); return s; };
-  const s0 = near(P[1]), s1 = near(P[P.length - 2]);
+  // 三块牌在宽屏下向对应工位靠拢；较窄的桌面用满整条曲线，给展开的 372px 英文牌留位置。
+  let s0 = near(P[1]), s1 = near(P[P.length - 2]);
+  if (image) {
+    const inset = clamp((CW - 990) / 220, 0, 1);
+    s0 = lerp(s0, near(P[2]), inset);
+    s1 = lerp(s1, near(P[P.length - 5]), inset);
+  }
   const out = []; for (let i = 0; i <= N; i++) out.push(curve.getPointAt(lerp(s0, s1, i / N)).setY(0.02));
   return out;
 }
@@ -1712,7 +1814,7 @@ function placeElemAnchors() {
   root.updateMatrixWorld(true);
   const shown = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
   for (const st of STEPS) {
-    const at0 = at(CARD_U[st.id]).p, b = new THREE.Box3(), bb = new THREE.Box3();
+    const at0 = at(U[st.id]).p, b = new THREE.Box3(), bb = new THREE.Box3();
     for (const m of all) {
       if (partOf(m) !== st.id || m.userData.noFrame || !shown(m)) continue;
       if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
@@ -1731,7 +1833,7 @@ const _s0 = { x: 0, y: 0 }, _R3 = new THREE.Matrix3();
 // 屏幕上一点正下方的地面点（虚线的卡片一头跟着卡片走：卡片立起来、挪位置时，线始终连在卡片上沿正中）
 const _gray = new THREE.Raycaster(), _gnd = new THREE.Plane(V3(0, 1, 0), -0.02), _gv = new THREE.Vector2();
 const toGround = (x, y, out) => { _gv.set(x / CW * 2 - 1, 1 - y / CH * 2); _gray.setFromCamera(_gv, camera); return _gray.ray.intersectPlane(_gnd, out) || out; };
-const secEl = stage.closest('.section') || stage.parentElement;
+const secEl = image ? ROOT : stage.closest('.section') || stage.parentElement;
 function layoutCards(rdt) {
   const S = CARD.size * clamp(CW / 1240, 0.82, 1.1);
   camera.updateMatrixWorld(); _R3.setFromMatrix4(camera.matrixWorldInverse);
@@ -1842,13 +1944,15 @@ function updateLink(rdt) {
 }
 
 // 离屏：不画、屏幕上的片子暂停；图第一次露出三成时开始出场
-new IntersectionObserver(es => {
+const visibility = new IntersectionObserver(es => {
   const e = es[es.length - 1];
   visible = e.isIntersecting;
   if (e.intersectionRatio >= 0.3) INTRO.go = true;
   for (const d of devs) if (d.film.on) { if (visible && !REDUCED) d.film.video.play().catch(() => { }); else if (!visible) d.film.video.pause(); }
-}, { threshold: [0, 0.3] }).observe(stage);
-new ResizeObserver(resize).observe(stage);
+}, { threshold: [0, 0.3] });
+visibility.observe(stage);
+const sizeObserver = new ResizeObserver(resize);
+sizeObserver.observe(stage);
 
 collectFrame();
 resize();                       // 先只按机器取景，拿到缩放；再按卡片在这个缩放下的实际外形重新取景（取景里会再排一次卡片）
@@ -1861,10 +1965,10 @@ refreshPalette();
 // 出场按“整台机器”算位置：每个零件记下它最外层的那个组（机器、托盘、屏幕……）
 for (const m of all) { let o = m; while (o.parent && o.parent !== root) o = o.parent; m.userData.top = o; }
 startIntro(INTRO.skip);
-if (REDUCED) { [1, 3, 5].forEach((sl, i) => Object.assign(pool[i], { d: (U.hopper + sl * PITCH) * LEN, vis: sl !== 5, nLayers: 4, mode: sl >= 4 ? 'strip' : 'tray' })); devs[0].g.visible = true; devCur = 0; showFilm(devs[0]); devs[0].film.video.pause(); devs[0].film.video.currentTime = 3; say(stepName('check'), tx(['（已关闭动画）', '(animation off)']), true); }
+if (REDUCED && !image) { [1, 3, 5].forEach((sl, i) => Object.assign(pool[i], { d: (U.hopper + sl * PITCH) * LEN, vis: sl !== 5, nLayers: 4, mode: sl >= 4 ? 'strip' : 'tray' })); devs[0].g.visible = true; devCur = 0; showFilm(devs[0]); devs[0].film.video.pause(); devs[0].film.video.currentTime = 3; say(stepName('check'), tx(['（已关闭动画）', '(animation off)']), true); }
 sceneUp = true;
-requestAnimationFrame(frame);
-if (QS.get('tune') === '1') window.__workflow = { PG, devs, pool, at, roll: k => { rollerY = lerp(ROLLER_Y, ROLLER_LOW, k); }, scr: k => { const v = PG[k].g.position.clone().setY(1.2).project(camera); const r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, live: () => live.map(it => it.slot), stats, U, LEN, hover: setHover, PITCH, TUNE, refreshPalette, forceLit: o => { FORCE_LIT = o; }, ovenWin, G1, INTRO, startIntro, MOUSE, FILMS, showFilm, camera, V3: THREE.Vector3, CARDS, LINK, TOUR, CARD, placeCards, refreshCards, gesture, GEST, cardPath: () => CARD_PATH,
+frameId = requestAnimationFrame(frame);
+if (QS.get('tune') === '1') window[image ? '__imageWorkflow' : '__workflow'] = { PG, gridFrame, devs, pool, at, roll: k => { rollerY = lerp(ROLLER_Y, ROLLER_LOW, k); }, scr: k => { const v = PG[k].g.position.clone().setY(1.2).project(camera); const r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, live: () => live.map(it => it.slot), stats, U, LEN, hover: setHover, PITCH, TUNE, refreshPalette, forceLit: o => { FORCE_LIT = o; }, ovenWin, G1, INTRO, startIntro, MOUSE, FILMS, showFilm, camera, V3: THREE.Vector3, CARDS, LINK, TOUR, CARD, placeCards, refreshCards, gesture, GEST, cardPath: () => CARD_PATH,
   boneScr: (k, b = 'head', dy = 0) => { const P = PG[k], o = b === 'head' ? P.head : P.wing[b][0]; const v = o.getWorldPosition(V3()); v.y += dy; v.project(camera); const r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; },   // 调试用
   pengPos: () => Object.fromEntries(Object.entries(PG).map(([k, p]) => [k, p.g.position.toArray().map(v => +v.toFixed(2))])),
   extremes() { camera.updateMatrixWorld(); const inv = camera.matrixWorldInverse, v = V3(), b = new THREE.Box3(); let r = { x0: [1e9], x1: [-1e9], y0: [1e9], y1: [-1e9] };
@@ -1884,6 +1988,45 @@ function setLang(lang) {
   if (hoverPart) sayHover(hoverPart);
 }
 // 字体晚到时卡片的高会变：到了再排一次
-document.fonts?.ready.then(() => { for (const c of Object.values(CARDS)) c.hc = 0; layoutCards(0); refreshCards(); });
-return { setLang, setFilm };
+document.fonts?.ready.then(() => {
+  if (!sceneUp) return;
+  for (const c of Object.values(CARDS)) c.hc = 0;
+  layoutCards(0); refreshCards();
+});
+
+function dispose() {
+  sceneUp = false;
+  cancelAnimationFrame(frameId);
+  visibility.disconnect();
+  sizeObserver.disconnect();
+  removeEventListener('pointermove', onPointer);
+  document.documentElement.removeEventListener('pointerleave', leaveScene);
+  ROOT.classList.remove('wf-card-hover');
+  cardsEl.remove();
+  PART_LI.forEach(li => li.remove());
+  pinnedFilm = null;
+  for (const { film } of devs) {
+    film.tok++;
+    film.video.pause();
+    film.video.removeAttribute('src');
+    film.video.load();
+    film.tex.dispose();
+    film.stillTex?.dispose();
+  }
+  // 妙妙鹅的模型几何和表情图集由首屏及两条流水线共享。
+  const materials = new Set([...Object.values(MAT), ...Object.values(MATL), ND_MAT, post]);
+  const geometries = new Set([postQuad.geometry]);
+  scene.traverse(o => {
+    if (o.geometry && !o.userData.pg) geometries.add(o.geometry);
+    if (o.material) materials.add(o.material);
+    o.skeleton?.dispose();
+  });
+  geometries.forEach(g => g.dispose());
+  materials.forEach(m => m.dispose());
+  pictureMap.value?.dispose();
+  colorRT.dispose();
+  ndRT.dispose();
+  renderer.dispose();
+}
+return { setLang, setFilm, setGrid, dispose };
 }
