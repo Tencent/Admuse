@@ -17,7 +17,7 @@
 <tr>
 <td width="100%" valign="top">
   <h2><a href="admuse-image/README.md">AdMuse Image →</a></h2>
-  <p>Turn one product photo into a nine-panel story. <a href="admuse-image/README.md#demo-gallery">Browse 12 ad sets</a> · <a href="admuse-image/README.md#skill-comparisons">Compare results</a></p>
+  <p>Turn one product photo into a nine-panel story. <a href="admuse-image/README.md#demo-gallery">Browse 12 ad sets</a> · <a href="admuse-image/README.md#skill-comparisons">Compare results</a> · <a href="https://arxiv.org/abs/2612.42008">Technical report</a></p>
   <p align="center"><a href="admuse-image/README.md"><img src="assets/image/previews/admuse-image.webp" width="100%" alt="Cat food and a plush charm in two nine-panel ads"></a></p>
 </td>
 </tr>

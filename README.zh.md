@@ -17,7 +17,7 @@
 <tr>
 <td width="100%" valign="top">
   <h2><a href="admuse-image/README.zh.md">AdMuse Image →</a></h2>
-  <p>从一张商品参考图出发，用九格画面讲好一个故事。 <a href="admuse-image/README.zh.md#案例画廊">浏览 12 组案例</a> · <a href="admuse-image/README.zh.md#技能对比">技能对比</a></p>
+  <p>从一张商品参考图出发，用九格画面讲好一个故事。 <a href="admuse-image/README.zh.md#案例画廊">浏览 12 组案例</a> · <a href="admuse-image/README.zh.md#技能对比">技能对比</a> · <a href="https://arxiv.org/abs/2612.42008">技术报告</a></p>
   <p align="center"><a href="admuse-image/README.zh.md"><img src="assets/image/previews/admuse-image.webp" width="100%" alt="猫粮和企鹅挂件的两套九宫格广告"></a></p>
 </td>
 </tr>

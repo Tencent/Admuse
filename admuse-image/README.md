@@ -5,7 +5,11 @@
 <p align="center">One product. Nine images. One story.</p>
 
 <p align="center">
-  <strong><a href="#quickstart">Quickstart</a> · <a href="#demo-gallery">12 ad sets</a> · <a href="#skill-comparisons">5 comparisons</a> · <a href="#stepo">StePO</a></strong>
+  <a href="https://arxiv.org/abs/2612.42008"><img height="20" alt="arXiv:2612.42008" src="https://img.shields.io/badge/arXiv-2612.42008-B31B1B?style=flat-square&amp;logo=arxiv&amp;logoColor=white"></a>
+</p>
+
+<p align="center">
+  <strong><a href="#quickstart">Quickstart</a> · <a href="#demo-gallery">12 ad sets</a> · <a href="#skill-comparisons">5 comparisons</a> · <a href="#stepo">StePO</a> · <a href="https://arxiv.org/pdf/2612.42008">Technical report (PDF)</a></strong>
 </p>
 
 <p align="center">

@@ -4,7 +4,11 @@
 
 <p align="center">一件商品，九张图，一个故事。</p>
 
-<p align="center"><a href="#快速开始">快速开始</a> · <a href="#案例画廊">12 组案例</a> · <a href="#技能对比">5 组对比</a> · <a href="#stepo">StePO</a></p>
+<p align="center">
+  <a href="https://arxiv.org/abs/2612.42008"><img height="20" alt="arXiv:2612.42008" src="https://img.shields.io/badge/arXiv-2612.42008-B31B1B?style=flat-square&amp;logo=arxiv&amp;logoColor=white"></a>
+</p>
+
+<p align="center"><a href="#快速开始">快速开始</a> · <a href="#案例画廊">12 组案例</a> · <a href="#技能对比">5 组对比</a> · <a href="#stepo">StePO</a> · <a href="https://arxiv.org/pdf/2612.42008">技术报告（PDF）</a></p>
 
 <p align="center">
   <a href="../assets/image/admuse-image.png"><img src="../assets/image/previews/admuse-image.webp" width="853" alt="Cat food and a penguin charm shown in two nine-panel ads"></a>
