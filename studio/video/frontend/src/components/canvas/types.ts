@@ -29,7 +29,10 @@ export type SubtitleStyle =
   | "feed"
   | "feed_yellow"
   | "karaoke_glow"
-  | "neon_green";
+  | "neon_green"
+  | "xiaohongshu_note"
+  | "douyin_hook"
+  | "wechat_moments";
 export type ZoomLod = "detail" | "compact" | "overview";
 
 export interface CanvasProvenance {

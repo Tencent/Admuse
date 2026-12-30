@@ -11,6 +11,9 @@ import * as pillYellow from './pill_yellow';
 import * as karaokeGlow from './karaoke_glow';
 import * as karaokeSoft from './karaoke_soft';
 import * as neonGreen from './neon_green';
+import * as xiaohongshuNote from './xiaohongshu_note';
+import * as douyinHook from './douyin_hook';
+import * as wechatMoments from './wechat_moments';
 import * as strokeShadow from './stroke_shadow';
 import * as stroke from './stroke';
 import * as strokeHard from './stroke_hard';
@@ -23,6 +26,7 @@ const MODULES:[string, {STYLE:SubStyle}][]=[
   ['feed', feed], ['feed_yellow', feedYellow], ['feed_burst', feedBurst],
   ['feed_burst_flame', feedBurstFlame], ['pill_white', pillWhite], ['pill_yellow', pillYellow],
   ['karaoke_glow', karaokeGlow], ['karaoke_soft', karaokeSoft], ['neon_green', neonGreen],
+  ['xiaohongshu_note', xiaohongshuNote], ['douyin_hook', douyinHook], ['wechat_moments', wechatMoments],
   ['stroke_shadow', strokeShadow], ['stroke', stroke], ['stroke_hard', strokeHard],
   ['plate', plate], ['pill', pill], ['gold', gold], ['plain', plain]];
 

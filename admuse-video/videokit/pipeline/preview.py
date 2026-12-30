@@ -138,9 +138,14 @@ def window_events(tl: CompiledTimeline, lo: int, hi: int, *,
     if subs:
         sub_ev = next((e for e in tl.events if e.kind == 'subtitle'), None)
         if sub_ev:
-            lines = [dict(l, start=l['start'] - lo, end=l['end'] - lo)
-                     for l in sub_ev.data.get('lines', [])
-                     if l['end'] > lo and l['start'] < hi]
+            lines = []
+            for line in sub_ev.data.get('lines', []):
+                if line['end'] <= lo or line['start'] >= hi:
+                    continue
+                local = dict(line, start=line['start'] - lo, end=line['end'] - lo)
+                if line.get('chars'):
+                    local['chars'] = [frame - lo for frame in line['chars']]
+                lines.append(local)
             out.append({'id': 'subtitle', 'kind': 'subtitle', 'layer': 'hud',
                         'start': 0, 'end': hi - lo,
                         'data': {**sub_ev.data, 'lines': lines}})

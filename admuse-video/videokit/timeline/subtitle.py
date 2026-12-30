@@ -372,10 +372,12 @@ def fit_font_size(text: str, policy: SubtitlePolicy, avail_px: int, *, scale: fl
     """字号倒推：最长行 × 字号 ≤ 可用宽（预设会放大强调字时按放大后的宽度计）"""
     cap = int(round(policy.font_size * scale))
     big = set()
-    pop = preset_of(policy)['pop']
+    preset = preset_of(policy)
+    pop = preset['pop']
     for a, b in hl or ():
         big.update(range(a, b))
-    eff = 0.0
+    # 底板左右留白随字号缩放，和样式里的 CSS padding 一起计入可用宽度。
+    eff = 2 * preset.get('padding_em', 0.0)
     for i, ch in enumerate(text):
         w = 1.0 if re.match(r'[\u2e80-\u9fff\uff00-\uffef]', ch) else 0.56
         eff += w * (pop if i in big else 1.0)

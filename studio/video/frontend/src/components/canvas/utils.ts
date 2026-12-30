@@ -106,6 +106,9 @@ export const SUBTITLE_STYLE_OPTIONS: readonly { value: SubtitleStyle; label: str
   { value: "feed_yellow", label: "信息流黄字" },
   { value: "karaoke_glow", label: "卡拉OK高亮" },
   { value: "neon_green", label: "荧光绿发光" },
+  { value: "xiaohongshu_note", label: "小红书种草体" },
+  { value: "douyin_hook", label: "抖音钩子体" },
+  { value: "wechat_moments", label: "微信朋友圈体" },
 ];
 
 export const DEFAULT_VOICE_PRESETS: readonly LibraryVoiceItem[] = [

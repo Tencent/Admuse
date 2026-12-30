@@ -116,9 +116,14 @@ ImageSpec(name='ROOM_NEW', kind='scene',
 | `feed_yellow` | 暖黄字黑描边硬投影 | 焰色渐变（橙→朱红），白内描边 + 深外描边 |
 | `karaoke_glow` | 逐字点亮：未读灰白 → 已读白 → 在读纯白微放大，墨绿细描边薄荷柔光 | 琥珀 |
 | `neon_green` | 黑字 + 荧光泛光：泛光沿行由两端荧光绿过渡到中段白，近字浓、远处散 | 纯白 |
+| `xiaohongshu_note` | 小红书种草体：深棕字、浅粉圆角底板 | 玫红，略放大 |
+| `douyin_hook` | 抖音钩子体：白字黑描边、青红错位投影 | 亮黄到橙色渐变，说到时放大弹出 |
+| `wechat_moments` | 微信朋友圈体：白字、半透明墨绿底板，淡入淡出 | 薄荷绿，不放大 |
 
 其余样式（不在下拉里，需要时直接写）：`stroke`、`stroke_hard`、`plate`、`pill`、`gold`、`plain`、`feed_burst`、`feed_burst_flame`、`pill_yellow`、`karaoke_soft`。
 `pill_white` 已下线入口（不进下拉与文档可选值），旧画布里写了仍照常渲染。
+
+例如，选 `SubtitlePolicy(style="douyin_hook")`，台词写「【三秒】做杯柠檬茶」，说到「三秒」时这两个字会弹出。
 
 `emphasis_sfx` 写 `vk lookup sfx --cat emphasis` 的 ID：说到强调词时自动放音效，相邻至少隔 1.2 秒，与画布里手写的 `Sfx` 自动错开。
 

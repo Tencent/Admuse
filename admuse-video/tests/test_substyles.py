@@ -27,6 +27,21 @@ def test_subtitle_preset_params_come_from_registry():
         substyles.check('no_such_style')
 
 
+def test_chinese_caption_pack_is_available_to_studio_and_agents():
+    from videokit import substyles
+    pack = {'xiaohongshu_note', 'douyin_hook', 'wechat_moments'}
+    assert pack <= {m['id'] for m in substyles.user_presets()}
+    assert pack <= {m['id'] for m in substyles.agent_presets()}
+
+
+def test_chinese_caption_emphasis_without_karaoke():
+    from videokit import substyles
+    for style, pop in [('xiaohongshu_note', 1.06), ('douyin_hook', 1.16), ('wechat_moments', 1.0)]:
+        params = substyles.params(style)
+        assert params['pop'] == pop
+        assert params['karaoke'] is False
+
+
 def test_style_table_and_files_must_match(monkeypatch):
     """登记表和样式文件必须一一对应：多一行、少一行都当场报错。"""
     from videokit import substyles
