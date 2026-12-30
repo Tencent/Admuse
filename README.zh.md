@@ -51,3 +51,26 @@ npx skills add ./admuse-playable --skill admuse-playable
 - [Video Studio](studio/video/README.md) · [Image & Playable Studio](studio/image-playable/README_CN.md)
 - [视频素材库](ASSETS.md) · [StePO 提示词优化](admuse-image/stepo/README.md)
 - [贡献指南](CONTRIBUTING.md) · [License](LICENSE) · [Video notices](admuse-video/NOTICE) · [Image notices](admuse-image/NOTICE) · [StePO MIT](admuse-image/stepo/LICENSE)
+
+## 项目链接
+
+[官网](https://tencent.github.io/Admuse/) · [Hugging Face](https://huggingface.co/rakowang089/AdMuse-Video) · [微信](assets/readme/wechat.png)
+
+<p>
+  <a href="assets/readme/wechat.png"><img src="assets/readme/wechat.png" width="224" alt="AdMuse 微信群二维码"></a><br>
+  扫码加入 AdMuse 微信群
+</p>
+
+## Star 历史
+
+<a href="https://www.star-history.com/?repos=Tencent%2FAdMuse&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=Tencent/Admuse&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=Tencent/Admuse&type=date&legend=top-left" />
+   <img width="640" alt="Star 历史图表" src="https://api.star-history.com/chart?repos=Tencent/Admuse&type=date&legend=top-left" />
+ </picture>
+</a>
+
+---
+
+代码基于 [Apache 2.0](LICENSE) · [素材](ASSETS.md) · [第三方声明](admuse-video/NOTICE)

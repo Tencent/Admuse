@@ -152,26 +152,3 @@ The reference ad is on the left; the AdMuse remake is on the right. In our head-
 A [canvas](docs/canvas.md) keeps the cast, shots, dialogue, effects and audio cues together. Ask your agent to keep the takes you like and regenerate only the shots that changed.
 
 > Keep the footage and music. Change the opening line, move the headline above the product and export a second cut.
-
-## Project links
-
-[Website](https://tencent.github.io/Admuse/) · [Hugging Face](https://huggingface.co/rakowang089/AdMuse-Video) · [WeChat](../assets/readme/wechat.png)
-
-<p>
-  <a href="../assets/readme/wechat.png"><img src="../assets/readme/wechat.png" width="224" alt="QR code for the AdMuse WeChat user group"></a><br>
-  Scan to join the AdMuse WeChat user group
-</p>
-
-## Star History
-
-<a href="https://www.star-history.com/?repos=Tencent%2FAdMuse&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=Tencent/Admuse&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=Tencent/Admuse&type=date&legend=top-left" />
-   <img width="640" alt="Star History Chart" src="https://api.star-history.com/chart?repos=Tencent/Admuse&type=date&legend=top-left" />
- </picture>
-</a>
-
----
-
-Code under [Apache 2.0](../LICENSE) · [Assets](../ASSETS.md) · [Third-party notices](NOTICE)

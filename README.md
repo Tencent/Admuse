@@ -51,3 +51,26 @@ npx skills add ./admuse-playable --skill admuse-playable
 - [Video Studio](studio/video/README.md) · [Image & Playable Studio](studio/image-playable/README.md)
 - [Video asset library](ASSETS.md) · [StePO prompt optimization](admuse-image/stepo/README.md)
 - [Contributing](CONTRIBUTING.md) · [License](LICENSE) · [Video notices](admuse-video/NOTICE) · [Image notices](admuse-image/NOTICE) · [StePO MIT](admuse-image/stepo/LICENSE)
+
+## Project links
+
+[Website](https://tencent.github.io/Admuse/) · [Hugging Face](https://huggingface.co/rakowang089/AdMuse-Video) · [WeChat](assets/readme/wechat.png)
+
+<p>
+  <a href="assets/readme/wechat.png"><img src="assets/readme/wechat.png" width="224" alt="QR code for the AdMuse WeChat user group"></a><br>
+  Scan to join the AdMuse WeChat user group
+</p>
+
+## Star History
+
+<a href="https://www.star-history.com/?repos=Tencent%2FAdMuse&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=Tencent/Admuse&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=Tencent/Admuse&type=date&legend=top-left" />
+   <img width="640" alt="Star History Chart" src="https://api.star-history.com/chart?repos=Tencent/Admuse&type=date&legend=top-left" />
+ </picture>
+</a>
+
+---
+
+Code under [Apache 2.0](LICENSE) · [Assets](ASSETS.md) · [Third-party notices](admuse-video/NOTICE)

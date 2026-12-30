@@ -152,26 +152,3 @@ npx skills add ./admuse-video --skill admuse-video
 [画布](docs/canvas.md)将演员阵容、镜头、台词、特效和音频提示保存在一起。让你的 Agent 保留你满意的镜头，只重新生成有改动的镜头。
 
 > 保留素材镜头和音乐。修改开场台词，把标题移到产品上方，然后导出第二个版本。
-
-## 项目链接
-
-[官网](https://tencent.github.io/Admuse/) · [Hugging Face](https://huggingface.co/rakowang089/AdMuse-Video) · [微信](../assets/readme/wechat.png)
-
-<p>
-  <a href="../assets/readme/wechat.png"><img src="../assets/readme/wechat.png" width="224" alt="AdMuse 微信群二维码"></a><br>
-  扫码加入 AdMuse 微信群
-</p>
-
-## Star 历史
-
-<a href="https://www.star-history.com/?repos=Tencent%2FAdMuse&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=Tencent/Admuse&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=Tencent/Admuse&type=date&legend=top-left" />
-   <img width="640" alt="Star 历史图表" src="https://api.star-history.com/chart?repos=Tencent/Admuse&type=date&legend=top-left" />
- </picture>
-</a>
-
----
-
-代码基于 [Apache 2.0](../LICENSE) · [素材](../ASSETS.md) · [第三方声明](NOTICE)
